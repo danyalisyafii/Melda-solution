@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Melda Solutions — Sistem Manajemen untuk Wedding Organizer</title>
-<meta name="description" content="Satu sistem untuk wedding organizer: rundown, vendor, anggaran, portal klien, dan undangan digital dalam satu tempat.">
+<title>Melda Solutions — Sistem Manajemen Pernikahan untuk Wedding Organizer dan Calon Pengantin</title>
+<meta name="description" content="Melda Hub: aplikasi untuk merencanakan dan mengelola pernikahan. Rundown, vendor, anggaran, tamu, dan tautan klien dalam satu tempat. Untuk wedding organizer dan calon pengantin.">
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,15 +35,17 @@ h2{font-size:clamp(2rem,4.5vw,3.1rem);color:var(--navy)}
 .btn-ghost{border:1.5px solid rgba(255,255,255,.55);color:#fff}
 .btn-navy{background:var(--navy);color:#fff}
 .btn-navy:hover{background:var(--navy-deep)}
+.btn-line{border:1.5px solid var(--navy);color:var(--navy)}
 
 .nav{position:absolute;inset:0 0 auto 0;z-index:10;padding:.7rem 0;background:var(--paper);color:var(--navy)}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .brand{display:flex;align-items:center;gap:.8rem;text-decoration:none;font-family:var(--serif);font-size:1.35rem;font-weight:600;letter-spacing:.1em;line-height:1}
 .brand small{display:block;font-family:var(--sans);font-weight:500;font-size:.55rem;letter-spacing:.34em;color:var(--gold);margin-top:.3rem}
 .mono{height:44px;width:auto;flex:none;mix-blend-mode:multiply}
-.links{display:flex;align-items:center;gap:1.8rem;list-style:none;padding:0;font-size:.92rem}
+.links{display:flex;align-items:center;gap:1.5rem;list-style:none;padding:0;font-size:.92rem}
 .links a{text-decoration:none}
 .links a:not(.btn):hover{text-decoration:underline;text-underline-offset:5px}
+.links .btn{padding:.6rem 1.2rem}
 .toggle{display:none;background:none;border:1.5px solid var(--navy);color:var(--navy);border-radius:8px;padding:.45rem .8rem;font:inherit;font-size:.9rem}
 
 .hero{position:relative;color:#fff;padding:10rem 0 8rem;
@@ -103,6 +105,21 @@ section{position:relative;padding:6rem 0}
 .gallery figure:nth-child(even){transform:rotate(1.5deg) translateY(12px)}
 .gallery img{aspect-ratio:1;object-fit:cover;width:100%}
 
+/* Harga */
+.pricing{background:var(--mist);padding-bottom:8rem}
+.pricing h3.group{font-size:1.7rem;color:var(--navy);margin:3rem 0 .3rem}
+.pricing p.group{color:var(--muted);font-size:.95rem;max-width:70ch}
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem;margin-top:1.3rem}
+.plans.two{grid-template-columns:repeat(3,1fr)}
+.plan{background:var(--paper);border:1px solid #e3ddd0;border-radius:16px;padding:1.4rem 1.3rem;display:flex;flex-direction:column;gap:.35rem}
+.plan.best{border-color:var(--gold);box-shadow:0 14px 34px rgba(18,35,63,.12)}
+.plan small{font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.plan b{font-family:var(--serif);font-size:2rem;line-height:1.1;color:var(--navy);font-weight:600}
+.plan b span{font-family:var(--sans);font-size:.8rem;font-weight:500;color:var(--muted)}
+.plan ul{margin:.5rem 0 0 1.05rem;padding:0;font-size:.88rem;color:var(--muted);display:grid;gap:.3rem}
+.paynote{margin-top:2rem;font-size:.9rem;color:var(--muted);max-width:75ch}
+.paynote a{color:var(--gold);font-weight:600}
+
 .invite{background:var(--navy);color:#fff;padding-bottom:8rem}
 .invite .wrap{display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;align-items:center}
 .invite h2{color:#fff}
@@ -111,12 +128,16 @@ section{position:relative;padding:6rem 0}
 .invite img{border-radius:160px 160px 14px 14px;aspect-ratio:4/5;object-fit:cover;width:min(380px,100%);margin-inline:auto;border:6px solid rgba(220,196,142,.3)}
 
 .final{background:var(--mist);text-align:center}
-.final .btn{margin-top:2rem}
+.final .cta{justify-content:center}
 .final small{display:block;margin-top:1rem;color:var(--muted)}
 
-footer.site{background:var(--navy-deep);color:rgba(255,255,255,.7);padding:2.2rem 0;font-size:.82rem}
-footer.site .wrap{display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap}
-footer.site p{max-width:62ch}
+footer.site{background:var(--navy-deep);color:rgba(255,255,255,.72);padding:2.6rem 0 2rem;font-size:.85rem}
+footer.site .cols{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:2rem}
+footer.site h4{font-family:var(--sans);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-soft);margin-bottom:.5rem}
+footer.site a{color:#fff;text-decoration:none}
+footer.site a:hover{text-decoration:underline;text-underline-offset:4px}
+footer.site ul{list-style:none;padding:0;display:grid;gap:.3rem}
+footer.site .credit{margin-top:1.8rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.12);font-size:.76rem;color:rgba(255,255,255,.5)}
 
 @media (max-width:900px){
   .hero{padding:8rem 0 6rem}
@@ -124,12 +145,14 @@ footer.site p{max-width:62ch}
   .rundown{transform:none}
   .pains,.steps{grid-template-columns:1fr}
   .gallery{grid-template-columns:1fr 1fr}
+  .plans,.plans.two{grid-template-columns:1fr 1fr}
+  footer.site .cols{grid-template-columns:1fr}
   .toggle{display:block}
   .links{display:none;position:absolute;top:100%;right:20px;left:20px;flex-direction:column;align-items:flex-start;gap:1rem;background:var(--paper);padding:1.4rem;border-radius:14px;box-shadow:0 20px 40px rgba(11,23,41,.25)}
   .links.open{display:flex}
 }
 @media (max-width:560px){
-  .grid{grid-template-columns:1fr}
+  .grid,.plans,.plans.two{grid-template-columns:1fr}
   section{padding:4.5rem 0}
 }
 @media (prefers-reduced-motion:reduce){
@@ -150,8 +173,10 @@ footer.site p{max-width:62ch}
     <ul class="links" id="menu">
       <li><a href="#fitur">Fitur</a></li>
       <li><a href="#cara-kerja">Cara kerja</a></li>
+      <li><a href="#harga">Harga</a></li>
       <li><a href="#undangan">Undangan digital</a></li>
-      <li><a class="btn btn-navy" href="#demo">Minta demo</a></li>
+      <li><a href="https://hub.meldasolutions.com">Masuk</a></li>
+      <li><a class="btn btn-navy" href="https://hub.meldasolutions.com">Daftar gratis</a></li>
     </ul>
   </div>
 </header>
@@ -160,12 +185,12 @@ footer.site p{max-width:62ch}
   <section class="hero">
     <div class="wrap">
       <div>
-        <span class="script">untuk wedding organizer</span>
+        <span class="script">untuk wedding organizer dan calon pengantin</span>
         <h1>Satu sistem untuk semua pernikahan yang <em>Anda tangani.</em></h1>
         <p>Rundown, vendor, anggaran, klien, dan tamu undangan dalam satu tempat. Tim Anda berhenti mencari info di grup chat dan mulai bekerja dari sumber yang sama.</p>
         <div class="cta">
-          <a class="btn btn-solid" href="#demo">Minta demo</a>
-          <a class="btn btn-ghost" href="#fitur">Lihat fitur</a>
+          <a class="btn btn-solid" href="https://hub.meldasolutions.com">Daftar gratis</a>
+          <a class="btn btn-ghost" href="#harga">Lihat harga</a>
         </div>
       </div>
 
@@ -179,7 +204,7 @@ footer.site p{max-width:62ch}
           <li><time>11.00</time><div>Resepsi dibuka<span>Katering, MC, band</span></div><b class="tag">Berikutnya</b></li>
           <li><time>13.00</time><div>Lempar bunga<span>Kru lapangan</span></div></li>
         </ol>
-        <footer><span>12 vendor · 9 kru</span><span>312 dari 450 tamu hadir</span></footer>
+        <footer><span>12 vendor · 9 kru</span><span>Data contoh</span></footer>
       </aside>
     </div>
     <svg class="tear" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path fill="#f7f5ef" d="M0 40V18l40-6 35 9 50-12 45 8 60-11 40 10 55-7 48 9 52-12 44 7 58-9 46 11 50-8 42 6 60-10 38 9 54-7 47 8 51-11 45 9 56-6 49 7 40-9 50 8 45-5V40z"/></svg>
@@ -208,12 +233,12 @@ footer.site p{max-width:62ch}
           <img src="https://images.unsplash.com/photo-1524777313293-86d2ab467344?auto=format&fit=crop&w=600&q=70" alt="Dekorasi bunga dan lilin di atas meja resepsi" loading="lazy">
         </div>
         <div class="grid">
-          <article class="card"><h3>Dasbor banyak acara</h3><p>Semua pernikahan yang sedang berjalan dalam satu layar, lengkap dengan apa yang perlu ditindak hari ini.</p></article>
-          <article class="card"><h3>Rundown &amp; checklist</h3><p>Susun rundown per menit, bagi tugas ke kru, lalu pantau statusnya langsung dari ponsel.</p></article>
-          <article class="card"><h3>Vendor</h3><p>Kontak, kontrak, jadwal datang, dan status pembayaran setiap vendor tersimpan per acara.</p></article>
-          <article class="card"><h3>Anggaran &amp; termin</h3><p>DP, termin, dan pelunasan klien maupun vendor, dengan pengingat sebelum jatuh tempo.</p></article>
-          <article class="card"><h3>Portal klien</h3><p>Pengantin melihat progres, menyetujui pilihan, dan mengunggah berkas tanpa chat panjang.</p></article>
-          <article class="card"><h3>Tamu &amp; undangan</h3><p>Daftar tamu, RSVP, dan check-in QR yang tersambung dengan undangan digital.</p></article>
+          <article class="card"><h3>Dasbor banyak acara</h3><p>Semua pernikahan yang sedang berjalan dalam satu layar, lengkap dengan keuangan, tim, dan daftar vendor usaha Anda.</p></article>
+          <article class="card"><h3>Rundown &amp; checklist</h3><p>Susun rundown per menit dari pustaka acara adat, tunjuk penanggung jawab tiap sesi, dan pantau checklist persiapan.</p></article>
+          <article class="card"><h3>Vendor</h3><p>Kontak, katalog, status deal, dan catatan kebutuhan setiap vendor tersimpan per acara.</p></article>
+          <article class="card"><h3>Anggaran &amp; pembayaran</h3><p>Rencana biaya per pos, DP, termin, dan pelunasan klien maupun vendor tercatat di satu tempat.</p></article>
+          <article class="card"><h3>Tautan klien ber-PIN</h3><p>Pengantin melihat progres, ikut mengisi daftar tamu, seserahan, dan data lain, serta mengirim permintaan tanpa chat panjang.</p></article>
+          <article class="card"><h3>Tamu, denah, dan berkas nikah</h3><p>Daftar tamu seperti Excel, denah venue, daftar dokumen nikah, dan perlengkapan hari-H, semuanya bisa diunduh.</p></article>
         </div>
       </div>
     </div>
@@ -225,9 +250,9 @@ footer.site p{max-width:62ch}
       <span class="script">cara kerja</span>
       <h2>Mulai dari satu acara.</h2>
       <ol class="steps">
-        <li><h3>Buat acara</h3><p>Pilih template paket Anda. Checklist, rundown, dan daftar vendor terisi otomatis sebagai titik awal.</p></li>
-        <li><h3>Undang semua pihak</h3><p>Tim, vendor, dan pengantin masuk dengan akses masing-masing, sehingga tiap orang hanya melihat bagiannya.</p></li>
-        <li><h3>Jalankan hari-H</h3><p>Kru menandai tiap sesi dari ponsel. Anda melihat apa yang sudah selesai dan apa yang terlambat.</p></li>
+        <li><h3>Daftar dan buat acara</h3><p>Daftar gratis, lalu buat acara pertama. Checklist persiapan dan pustaka acara adat siap dipakai sebagai titik awal.</p></li>
+        <li><h3>Ajak tim dan pengantin</h3><p>Tim masuk dengan hak akses masing-masing. Pengantin ikut mengisi lewat tautan ber-PIN, tanpa perlu membuat akun.</p></li>
+        <li><h3>Jalankan hari-H</h3><p>Rundown, penanggung jawab, vendor, dan denah ada di satu layar, dan bisa dicetak untuk kru lapangan.</p></li>
       </ol>
       <div class="gallery">
         <figure><img src="https://images.unsplash.com/photo-1738225734899-30852be7e396?auto=format&fit=crop&w=600&q=70" alt="Area upacara pernikahan dengan karpet hijau dan bunga putih" loading="lazy"></figure>
@@ -238,12 +263,48 @@ footer.site p{max-width:62ch}
     </div>
   </section>
 
+  <section class="pricing" id="harga">
+    <div class="wrap">
+      <span class="script">harga</span>
+      <h2>Bayar sesuai kebutuhan.</h2>
+      <p class="lead">Semua harga dalam Rupiah dan sudah merupakan harga akhir. Yang Anda beli adalah akses aplikasi Melda Hub (produk digital).</p>
+
+      <h3 class="group">Untuk wedding organizer</h3>
+      <p class="group">Coba semua fitur gratis selama 30 hari. Setelah itu akun tetap bisa dipakai gratis untuk 2 acara aktif; pilih paket bila butuh lebih.</p>
+      <div class="plans">
+        <div class="plan"><small>Per klien</small><b data-price="wo_event">Rp 150.000</b>
+          <ul><li>Menambah 1 jatah acara aktif</li><li>Sekali bayar, tanpa biaya bulanan</li></ul></div>
+        <div class="plan"><small>Bulanan</small><b><span data-price="wo_month" style="font:inherit;color:inherit">Rp 850.000</span> <span>/ 30 hari</span></b>
+          <ul><li>Semua fitur terbuka</li><li>Acara tanpa batas</li><li>Finance, tim, dan konfirmasi permintaan klien</li></ul></div>
+        <div class="plan best"><small>Tahunan · paling hemat</small><b><span data-price="wo_year" style="font:inherit;color:inherit">Rp 8.000.000</span> <span>/ tahun</span></b>
+          <ul><li>Semua fitur terbuka</li><li>Acara tanpa batas</li><li>Berlaku 365 hari</li></ul></div>
+        <div class="plan"><small>Custom</small><b><span data-price="wo_custom" style="font:inherit;color:inherit">Rp 30.000.000</span> <span>/ 5 tahun</span></b>
+          <ul><li>Web dan logo usaha Anda sendiri</li><li>Semua fitur</li><li>Dibangun khusus; hubungi kami</li></ul></div>
+      </div>
+
+      <h3 class="group">Untuk calon pengantin (perorangan)</h3>
+      <p class="group">Satu akun untuk satu acara: pernikahan Anda sendiri. Tanpa biaya bulanan.</p>
+      <div class="plans two">
+        <div class="plan"><small>Gratis</small><b>Rp 0</b>
+          <ul><li>Ringkasan dan hitung mundur hari-H</li><li>Checklist persiapan</li><li>Daftar tamu</li><li>Uji coba semua fitur 60 menit, satu kali</li></ul></div>
+        <div class="plan"><small>Buka satu fitur</small><b><span data-price="personal_item" style="font:inherit;color:inherit">Rp 10.000</span> <span>/ fitur</span></b>
+          <ul><li>Pilih: rundown, vendor, anggaran, seserahan, denah, berkas nikah, data isian, rias dan lagu, atau perlengkapan hari-H</li><li>Sekali bayar untuk acara Anda</li></ul></div>
+        <div class="plan best"><small>Buka semua fitur</small><b data-price="personal_all">Rp 50.000</b>
+          <ul><li>Semua fitur terbuka sekaligus</li><li>Sekali bayar untuk acara Anda</li></ul></div>
+      </div>
+
+      <p class="paynote">Cara membeli: daftar dan masuk ke Melda Hub, pilih paket di menu Profil atau pada fitur yang terkunci, lalu bayar. Saat ini pembayaran lewat transfer bank dengan konfirmasi WhatsApp, dan paket aktif setelah pembayaran diperiksa. Pembayaran yang sudah diterima tidak dapat dikembalikan; rinciannya ada di <a href="ketentuan.html">Syarat Layanan dan Kebijakan Privasi</a>.</p>
+      <div class="cta"><a class="btn btn-navy" href="https://hub.meldasolutions.com">Daftar gratis</a><a class="btn btn-line" href="https://wa.me/6285755755424?text=Halo%2C%20saya%20ingin%20bertanya%20tentang%20paket%20Melda%20Solutions">Tanya lewat WhatsApp</a></div>
+    </div>
+    <svg class="tear" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path fill="#12233f" d="M0 40V18l40-6 35 9 50-12 45 8 60-11 40 10 55-7 48 9 52-12 44 7 58-9 46 11 50-8 42 6 60-10 38 9 54-7 47 8 51-11 45 9 56-6 49 7 40-9 50 8 45-5V40z"/></svg>
+  </section>
+
   <section class="invite" id="undangan">
     <div class="wrap">
       <div>
         <span class="script">sudah tersedia</span>
         <h2>Undangan digital untuk klien Anda.</h2>
-        <p>Tawarkan undangan digital sebagai bagian dari paket WO Anda. Data tamu dan RSVP mengalir langsung ke sistem, tanpa input ulang.</p>
+        <p>Tawarkan undangan digital sebagai bagian dari paket WO Anda. Tautan undangan tiap acara bisa disimpan di Melda Hub dan ikut tampil di tautan klien.</p>
         <a class="btn btn-solid" href="https://undangan.meldasolutions.com">Lihat undangan digital</a>
       </div>
       <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=800&q=70" alt="Pengantin pria berjas biru mencium pengantin wanita bergaun putih" loading="lazy">
@@ -253,19 +314,44 @@ footer.site p{max-width:62ch}
 
   <section class="final" id="demo">
     <div class="wrap center">
-      <span class="script">akses awal</span>
-      <h2>Jadi WO pertama yang mencobanya.</h2>
-      <p class="lead">Kami sedang membuka akses awal untuk sejumlah wedding organizer. Ceritakan cara kerja tim Anda, dan kami tunjukkan sistemnya.</p>
-      <a class="btn btn-navy" href="https://wa.me/6285755755424?text=Halo%2C%20saya%20ingin%20demo%20Melda%20Solutions">Minta demo lewat WhatsApp</a>
-      <small>Tanpa biaya dan tanpa komitmen.</small>
+      <span class="script">mulai sekarang</span>
+      <h2>Coba dulu, gratis.</h2>
+      <p class="lead">Wedding organizer mendapat 30 hari semua fitur. Calon pengantin bisa langsung memakai fitur gratisnya. Ingin ditunjukkan lebih dulu? Minta demo lewat WhatsApp.</p>
+      <div class="cta">
+        <a class="btn btn-navy" href="https://hub.meldasolutions.com">Daftar gratis</a>
+        <a class="btn btn-line" href="https://wa.me/6285755755424?text=Halo%2C%20saya%20ingin%20demo%20Melda%20Solutions">Minta demo lewat WhatsApp</a>
+      </div>
+      <small>Tanpa kartu kredit. Sudah punya akun? <a href="https://hub.meldasolutions.com">Masuk</a>.</small>
     </div>
   </section>
 </main>
 
 <footer class="site">
   <div class="wrap">
-    <p>© <span id="y"></span> Melda Solutions</p>
-    <p>Foto dari Unsplash: Junior REIS, Soulseeker, Brunxs, fabio guntur, Photos by Lanty, Justin Chien, Jeremy Wong Weddings, Leonardo Miranda.</p>
+    <div class="cols">
+      <div>
+        <h4>Melda Solutions</h4>
+        <p>Aplikasi perencanaan dan manajemen pernikahan untuk wedding organizer dan calon pengantin. Dikelola oleh Dany Ali Syafii, Tulungagung, Jawa Timur, Indonesia.</p>
+      </div>
+      <div>
+        <h4>Kontak</h4>
+        <ul>
+          <li>WhatsApp: <a href="https://wa.me/6285755755424">0857-5575-5424</a></li>
+          <li>Email: <a href="mailto:meldasyaky@gmail.com">meldasyaky@gmail.com</a></li>
+          <li>Senin sampai Jumat, 09.00 sampai 17.00 WIB</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Tautan</h4>
+        <ul>
+          <li><a href="https://hub.meldasolutions.com">Masuk / Daftar</a></li>
+          <li><a href="#harga">Harga</a></li>
+          <li><a href="ketentuan.html">Syarat Layanan dan Kebijakan Privasi</a></li>
+          <li><a href="ketentuan.html#kontak">Pengembalian dana dan dukungan</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="credit">© <span id="y"></span> Melda Solutions · Foto dari Unsplash: Junior REIS, Soulseeker, Brunxs, fabio guntur, Photos by Lanty, Justin Chien, Jeremy Wong Weddings, Leonardo Miranda.</p>
   </div>
 </footer>
 
@@ -274,6 +360,22 @@ footer.site p{max-width:62ch}
   t.addEventListener('click', () => t.setAttribute('aria-expanded', m.classList.toggle('open')));
   m.addEventListener('click', e => { if (e.target.tagName === 'A') { m.classList.remove('open'); t.setAttribute('aria-expanded', false); } });
   document.getElementById('y').textContent = new Date().getFullYear();
+
+  // Harga mengikuti pengaturan di panel admin. Bila gagal dimuat, angka yang tertulis di atas tetap tampil.
+  (async () => {
+    try {
+      const key = 'sb_publishable_37uVSbnxfi077ChhjttbpA_z9RVXZeQ';
+      const r = await fetch('https://hfdouilkoeyzomuzjwaa.supabase.co/rest/v1/platform_settings?id=eq.1&select=data', { headers: { apikey: key, Authorization: 'Bearer ' + key } });
+      if (!r.ok) return;
+      const rows = await r.json();
+      const prices = rows && rows[0] && rows[0].data && rows[0].data.prices;
+      if (!prices) return;
+      for (const n of document.querySelectorAll('[data-price]')) {
+        const v = Number(prices[n.dataset.price]);
+        if (v > 0) n.textContent = 'Rp ' + Math.round(v).toLocaleString('id-ID');
+      }
+    } catch (e) { /* pakai angka bawaan */ }
+  })();
 </script>
 </body>
 </html>
