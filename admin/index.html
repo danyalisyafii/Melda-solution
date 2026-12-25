@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · Melda Solutions</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<style>
+:root{
+  --navy:#12233f; --navy-deep:#0b1729; --gold:#b08d4c; --gold-soft:#dcc48e;
+  --mist:#efeae0; --paper:#f7f5ef; --line:#ddd6c6; --muted:#5f6675; --red:#a3392f; --green:#2f6b4a;
+  --serif:"Cormorant Garamond",Georgia,serif;
+  --sans:"Plus Jakarta Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font-family:var(--sans);font-size:14px;color:var(--navy);background:var(--paper);line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold-soft);outline-offset:2px}
+
+label{display:block;font-size:.82rem;font-weight:600;margin-top:.7rem}
+label small{display:block;font-weight:400;color:var(--muted);margin-top:.2rem}
+.req{color:var(--red);font-weight:600;font-size:.74rem}
+input,select,textarea{display:block;width:100%;margin-top:.25rem;padding:.5rem .65rem;border:1.5px solid var(--line);border-radius:8px;font:inherit;color:inherit;background:#fff;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px rgba(176,141,76,.15)}
+textarea{resize:vertical}
+label.check{display:flex;align-items:center;gap:.5rem;font-weight:500;margin-top:.35rem}
+input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--navy);flex:none;box-shadow:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;padding:.5rem 1rem;border-radius:999px;border:1.5px solid var(--navy);background:var(--navy);color:#fff;font:inherit;font-weight:600;font-size:.85rem;cursor:pointer;text-decoration:none;white-space:nowrap;transition:box-shadow .18s,transform .18s,background-color .18s}
+.btn:hover{background:var(--navy-deep);box-shadow:0 4px 12px rgba(18,35,63,.18)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.ghost{background:transparent;color:var(--navy)}
+.btn.ghost:hover{background:var(--mist);box-shadow:none}
+.btn.gold{background:var(--gold);border-color:var(--gold)}
+.btn.small{padding:.3rem .75rem;font-size:.78rem}
+.link{background:none;border:0;padding:0;font:inherit;font-size:.82rem;color:var(--gold);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.link:hover{color:var(--navy)}
+.link.red{color:var(--red)}
+.msg{margin-top:.8rem;padding:.6rem .8rem;border-radius:8px;font-size:.85rem;background:var(--mist)}
+.msg.err{background:#f6e3e0;color:var(--red)}
+
+/* Layar masuk */
+.center{min-height:100vh;display:grid;place-items:center;padding:2rem 20px;background:radial-gradient(1200px 600px at 50% -10%,#fff,var(--paper))}
+.authcard{width:min(420px,100%);background:#fff;border:1px solid var(--line);border-radius:16px;padding:2rem 1.8rem;font-size:15px;box-shadow:0 18px 50px rgba(18,35,63,.08)}
+.authcard img{height:52px;margin:0 auto .8rem;display:block}
+.authcard h1{font-size:1.9rem;text-align:center}
+.authcard p.sub{text-align:center;color:var(--muted);font-size:.9rem;margin-top:.3rem}
+.authcard .btn{width:100%;margin-top:1.3rem;padding:.75rem}
+
+/* Kerangka */
+#app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.nav{background:linear-gradient(180deg,var(--navy),var(--navy-deep));color:#fff;padding:1.2rem .8rem;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:.15rem;overflow-y:auto}
+.nav .brand{display:flex;align-items:center;gap:.6rem;padding:0 .5rem 1rem;font-family:var(--serif);font-size:1.3rem;font-weight:600}
+.nav .brand img{height:34px;background:#fff;border-radius:8px;padding:3px}
+.nav .brand small{display:block;font-family:var(--sans);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-soft);font-weight:700}
+.nav button.item{background:none;border:0;font:inherit;font-weight:600;color:#c7cedb;text-align:left;padding:.55rem .75rem;border-radius:9px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:background-color .18s,color .18s}
+.nav button.item:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav button.item[aria-current=page]{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 3px 0 0 var(--gold)}
+.nav button.item b{background:var(--gold);color:#fff;border-radius:99px;font-size:.68rem;padding:0 .45rem;min-width:20px;text-align:center}
+.nav .foot{margin-top:auto;padding:.8rem .5rem 0;border-top:1px solid rgba(255,255,255,.12);font-size:.78rem;color:#c7cedb;display:grid;gap:.4rem;word-break:break-all}
+.nav .foot .link{color:var(--gold-soft);text-align:left}
+#view{padding:1.3rem 1.6rem 3rem;min-width:0;max-width:1320px}
+#view>*{animation:rise .25s ease-out both}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:.8rem;flex-wrap:wrap;margin-bottom:.9rem}
+.head h2{font-size:1.9rem}
+.head p{color:var(--muted);font-size:.84rem;max-width:70ch}
+.actions{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin-bottom:.8rem}
+.stat{position:relative;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:12px;padding:.7rem .9rem;transition:box-shadow .18s,transform .18s,border-color .18s;text-align:left;font:inherit;color:inherit}
+button.stat{cursor:pointer;width:100%}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold);opacity:0;transition:opacity .18s}
+.stat:hover{border-color:var(--gold-soft);box-shadow:0 8px 22px rgba(18,35,63,.08);transform:translateY(-2px)}
+.stat:hover::before{opacity:1}
+.stat b{display:block;font-family:var(--serif);font-size:1.5rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat span{font-size:.74rem;color:var(--muted)}
+.stat.pos b{color:var(--green)} .stat.neg b{color:var(--red)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem;margin-bottom:.8rem;box-shadow:0 1px 2px rgba(18,35,63,.03)}
+.panel h3{font-size:1.25rem;margin-bottom:.5rem}
+.chartbox{position:relative;height:220px}
+.note{color:var(--muted);font-size:.82rem}
+.rows{list-style:none;padding:0}
+.rows li{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.45rem 0;border-top:1px solid var(--line)}
+.rows li:first-child{border-top:0}
+.rows small{color:var(--muted);font-size:.78rem;display:block}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:.2rem .9rem;font-size:.85rem}
+.kv dt{color:var(--muted)} .kv dd{margin:0;word-break:break-word}
+.badge{display:inline-block;font-size:.66rem;font-weight:700;padding:.1rem .5rem;border-radius:999px;background:var(--mist);color:var(--navy);border:1px solid transparent;white-space:nowrap}
+.badge.on{background:var(--navy);color:#fff}
+.badge.gold{background:var(--gold);color:#fff}
+.badge.warn{background:transparent;border-color:var(--gold);color:var(--gold)}
+.badge.off{background:transparent;border-color:var(--red);color:var(--red)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#c3c7cf;margin-right:.35rem;vertical-align:middle}
+.dot.live{background:#2fa565;box-shadow:0 0 0 0 rgba(47,165,101,.6);animation:pulse 1.8s infinite}
+.empty{padding:1.5rem 1rem;text-align:center;border:1.5px dashed var(--line);border-radius:10px;color:var(--muted)}
+.toolbar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.6rem}
+.toolbar input,.toolbar select{width:auto;margin:0}
+.toolbar .search{flex:1;min-width:180px;max-width:340px}
+.tablewrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:.8rem}
+.panel .tablewrap{border:0;border-radius:0;margin:0}
+table{width:100%;border-collapse:collapse;font-size:.85rem;min-width:560px}
+th{text-align:left;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:.55rem .75rem;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:.55rem .75rem;border-top:1px solid var(--line);vertical-align:top}
+tbody tr:first-child td{border-top:0}
+tbody tr:hover td{background:#fbfaf5}
+td small{display:block;color:var(--muted);font-size:.76rem}
+td.ops{white-space:nowrap;text-align:right}
+td.ops .link{margin-left:.7rem}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.amt.in{color:var(--green);font-weight:700} .amt.out{color:var(--red);font-weight:700}
+.quick{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.6rem}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:0 .8rem}
+
+dialog{border:0;border-radius:14px;padding:1.3rem 1.4rem;width:min(620px,calc(100% - 24px));color:inherit;max-height:calc(100vh - 24px);overflow:auto;margin:auto;box-shadow:0 24px 70px rgba(11,23,41,.3)}
+dialog[open]{animation:pop .2s ease-out}
+dialog::backdrop{background:rgba(11,23,41,.55);backdrop-filter:blur(3px)}
+dialog h3{font-size:1.5rem}
+dialog h4{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:1rem 0 .3rem}
+dialog .row{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.1rem}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:0 .7rem}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy-deep);color:#fff;padding:.6rem 1.1rem;border-radius:999px;font-size:.85rem;max-width:calc(100% - 32px);z-index:30;box-shadow:0 10px 30px rgba(11,23,41,.3)}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(47,165,101,0)}100%{box-shadow:0 0 0 0 rgba(47,165,101,0)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:860px){
+  #app{grid-template-columns:1fr}
+  .nav{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:.5rem;align-items:center}
+  .nav .brand{padding:0 .5rem 0 0} .nav .brand span{display:none}
+  .nav button.item{white-space:nowrap}
+  .nav .foot{margin:0;border:0;padding:0 .5rem;white-space:nowrap}
+  .nav .foot span{display:none}
+  #view{padding:1rem 14px 3rem}
+  .grid2,.grid3,.cols2,.feat{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<main id="login" class="center" hidden>
+  <form class="authcard" id="loginForm" novalidate>
+    <img src="../assets/logo-mark.png" alt="Melda Solutions" onerror="this.remove()">
+    <h1>Admin Melda</h1>
+    <p class="sub">Khusus pengelola Melda Solutions. Pelanggan masuk lewat <a href="https://hub.meldasolutions.com">hub.meldasolutions.com</a>.</p>
+    <label>Email<input id="fEmail" type="email" autocomplete="email" required></label>
+    <label>Password<input id="fPass" type="password" autocomplete="current-password" required></label>
+    <div class="msg err" id="loginMsg" hidden role="status"></div>
+    <button class="btn" id="loginBtn" type="submit">Masuk</button>
+  </form>
+</main>
+
+<div id="app" hidden>
+  <aside class="nav">
+    <div class="brand"><img src="../assets/logo-mark.png" alt="" onerror="this.remove()"><span>Melda<small>Admin</small></span></div>
+    <div id="nav" style="display:contents"></div>
+    <div class="foot"><span id="whoami"></span><button class="link" type="button" id="reloadBtn">Muat ulang data</button><button class="link" type="button" id="logoutBtn">Keluar</button></div>
+  </aside>
+  <main id="view"></main>
+</div>
+
+<dialog id="dlg"></dialog>
+<div id="toast" hidden role="status"></div>
+
+<script>
+// Panel admin Melda. Halaman ini hanya tampilan: semua data dan tindakan dijaga di database
+// (fungsi admin_* dan aturan RLS memeriksa is_platform_admin). Kunci di bawah adalah kunci publik.
+const SUPABASE_URL = 'https://hfdouilkoeyzomuzjwaa.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_37uVSbnxfi077ChhjttbpA_z9RVXZeQ';
+const HUB = 'https://hub.meldasolutions.com/';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ---------- Alat kecil ----------
+const $ = s => document.querySelector(s);
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (k === 'class') n.className = v;
+    else if (v === true) n.setAttribute(k, '');
+    else n.setAttribute(k, v);
+  }
+  for (const c of kids.flat(4)) if (c != null && c !== false) n.append(c.nodeType ? c : String(c));
+  return n;
+}
+const put = (node, ...kids) => node.replaceChildren(...kids.flat(4).filter(c => c != null && c !== false).map(c => c.nodeType ? c : String(c)));
+const money = n => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+const toDate = d => new Date(String(d).length <= 10 ? d + 'T00:00:00' : d);
+const endOf = d => new Date(String(d).length <= 10 ? d + 'T23:59:59' : d);
+const fmtDate = d => d ? toDate(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+const fmtTime = d => d ? new Date(d).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const monthKey = d => iso(d).slice(0, 7);
+const monthLabel = k => new Date(k + '-01T00:00:00').toLocaleDateString('id-ID', { month: 'short', year: '2-digit' });
+const lastMonths = n => { const out = [], now = new Date(); for (let i = n - 1; i >= 0; i--) out.push(monthKey(new Date(now.getFullYear(), now.getMonth() - i, 1))); return out; };
+const sum = (rows, f) => rows.reduce((a, r) => a + (Number(f(r)) || 0), 0);
+const waNum = p => { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '62' + d.slice(1); return d; };
+function ago(t) {
+  if (!t) return 'Belum pernah';
+  const m = Math.floor((S.now - new Date(t)) / 60000);
+  if (m < 1) return 'Baru saja';
+  if (m < 60) return m + ' menit lalu';
+  if (m < 1440) return Math.floor(m / 60) + ' jam lalu';
+  if (m < 43200) return Math.floor(m / 1440) + ' hari lalu';
+  return fmtDate(t);
+}
+let toastTimer;
+function toast(text) { const t = $('#toast'); t.textContent = text; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 4500); }
+function fail(err) { toast('Gagal: ' + ((err && err.message) || err)); return false; }
+const btn = (label, onclick, cls = '') => el('button', { class: 'btn ' + cls, type: 'button', onclick }, label);
+const link = (label, onclick, cls = '') => el('button', { class: 'link ' + cls, type: 'button', onclick }, label);
+const stat = (value, label, cls = '', onclick) => el(onclick ? 'button' : 'div', { class: 'stat ' + cls, type: onclick && 'button', onclick }, el('b', {}, value), el('span', {}, label));
+const head = (title, sub, ...actions) => el('div', { class: 'head' }, el('div', {}, el('h2', {}, title), sub && el('p', {}, sub)), el('div', { class: 'actions' }, actions));
+const picker = (options, value, label) => { const s = el('select', { 'aria-label': label }, options.map(([v, t]) => el('option', { value: v }, t))); s.value = value ?? ''; return s; };
+function table(cols, rows, emptyText) {
+  cols = cols.filter(Boolean);
+  if (!rows.length) return el('div', { class: 'empty' }, emptyText || 'Belum ada data.');
+  return el('div', { class: 'tablewrap' }, el('table', {},
+    el('thead', {}, el('tr', {}, cols.map(c => el('th', { class: c.num && 'num' }, c.label)))),
+    el('tbody', {}, rows.map(r => el('tr', {}, cols.map(c => el('td', { class: c.ops ? 'ops' : c.num ? 'num' : null }, c.cell(r))))))));
+}
+const dlg = $('#dlg');
+function openForm({ title, fields, values = {}, onSave, saveLabel = 'Simpan', intro }) {
+  fields = fields.filter(Boolean);
+  const inputs = {};
+  const msg = el('div', { class: 'msg err', hidden: true, role: 'status' });
+  const body = fields.map(f => {
+    let inp;
+    if (f.type === 'select') inp = el('select', {}, f.options.map(([v, t]) => el('option', { value: v }, t)));
+    else if (f.type === 'textarea') inp = el('textarea', { rows: 3 });
+    else if (f.type === 'checkbox') inp = el('input', { type: 'checkbox' });
+    else inp = el('input', { type: f.type || 'text', placeholder: f.placeholder, required: f.required, min: f.type === 'number' ? 0 : null });
+    if (f.type === 'checkbox') inp.checked = !!values[f.k]; else inp.value = values[f.k] ?? '';
+    inputs[f.k] = inp;
+    return f.type === 'checkbox' ? el('label', { class: 'check' }, inp, f.label)
+      : el('label', {}, f.label, f.required && el('span', { class: 'req' }, ' *wajib isi'), inp, f.hint && el('small', {}, f.hint));
+  });
+  const save = el('button', { class: 'btn', type: 'submit' }, saveLabel);
+  const form = el('form', { onsubmit: async e => {
+    e.preventDefault();
+    const out = {};
+    for (const f of fields) {
+      const i = inputs[f.k];
+      out[f.k] = f.type === 'checkbox' ? i.checked : f.type === 'number' ? (i.value === '' ? null : Number(i.value)) : (i.value.trim() || null);
+      if (f.required && (out[f.k] == null || out[f.k] === '')) { msg.hidden = false; msg.textContent = f.label + ' wajib diisi.'; return; }
+    }
+    save.disabled = true;
+    let err;
+    try { err = await onSave(out); } catch (x) { err = x; }
+    save.disabled = false;
+    if (err) { msg.hidden = false; msg.textContent = err.message || String(err); return; }
+    dlg.close();
+  } }, el('h3', {}, title), intro, el('div', { class: fields.length > 5 ? 'cols2' : null }, body), msg,
+    el('div', { class: 'row' }, btn('Batal', () => dlg.close(), 'ghost'), save));
+  put(dlg, form);
+  if (!dlg.open) dlg.showModal();
+  return inputs;
+}
+function openPanel(title, ...nodes) {
+  put(dlg, el('h3', {}, title), el('div', { style: 'margin-top:.6rem' }, nodes), el('div', { class: 'row' }, btn('Tutup', () => dlg.close(), 'ghost')));
+  if (!dlg.open) dlg.showModal();
+}
+
+// ---------- Data ----------
+const DEFAULTS = {
+  personal_free: ['ringkasan', 'checklist', 'tamu'],
+  prices: { personal_item: 10000, personal_all: 50000, wo_event: 150000, wo_month: 850000, wo_year: 8000000, wo_custom: 30000000 },
+  wa: '6285755755424'
+};
+const TABS = { ringkasan: 'Ringkasan', rundown: 'Rundown', checklist: 'Checklist', vendor: 'Vendor', anggaran: 'Anggaran', tamu: 'Tamu', seserahan: 'Seserahan & mahar',
+  pilihan: 'Pilihan klien', denah: 'Denah', legality: 'Legality', isian: 'Data isian', daftar: 'Rias & lagu', kit: 'Essentials kit' };
+const PRICE_LABELS = { personal_item: 'Perorangan: buka satu fitur', personal_all: 'Perorangan: buka semua fitur', wo_event: 'WO: per klien (tambah 1 jatah acara)',
+  wo_month: 'WO: bulanan', wo_year: 'WO: tahunan', wo_custom: 'WO: custom (web dan logo sendiri, 5 tahun)' };
+const TIERS = { bulanan: 'Bulanan', tahunan: 'Tahunan', custom: 'Custom', per_klien: 'Per klien' };
+const TIER_CAT = { bulanan: 'Langganan WO', tahunan: 'Langganan WO', custom: 'Paket custom', per_klien: 'Per klien' };
+const CATS = { in: ['Langganan WO', 'Per klien', 'Buka fitur perorangan', 'Paket custom', 'Lainnya'],
+  out: ['Server & domain', 'Gaji', 'Iklan & promosi', 'Operasional', 'Pajak', 'Lainnya'] };
+const ACTIONS = { ubah_paket: 'Ubah paket', buka_fitur: 'Buka fitur', tutup_fitur: 'Tutup fitur', masuk_akun: 'Masuk ke akun pelanggan',
+  ubah_harga: 'Ubah harga / fitur gratis', admin_tambah: 'Tambah admin', admin_cabut: 'Cabut admin' };
+const S = { user: null, now: new Date(), orgs: [], pending: [], tx: [], staff: [], admins: [], log: [], settings: DEFAULTS, filter: { q: '', kind: '', st: '' } };
+let page = 'ringkasan', charts = [];
+const PAGES = {};
+
+const price = k => (S.settings.prices || {})[k] ?? DEFAULTS.prices[k];
+const orgName = id => { const o = S.orgs.find(x => x.id === id); return o ? o.name : null; };
+const online = o => !!o.last_seen && (S.now - new Date(o.last_seen)) < 10 * 60 * 1000;
+// Status paket: [teks, kelas warna, tanggal berakhir]
+function status(o) {
+  if (o.kind === 'personal') return o.unlocks > 0 ? ['Fitur dibuka: ' + o.unlocks, 'on'] : ['Gratis', ''];
+  if (o.plan === 'pro') {
+    if (!o.paid_until || endOf(o.paid_until) >= S.now) return ['Berlangganan' + (TIERS[o.plan_tier] ? ' · ' + TIERS[o.plan_tier] : ''), 'on', o.paid_until];
+    return ['Langganan habis', 'off', o.paid_until];
+  }
+  if (o.plan === 'trial') return new Date(o.trial_ends_at) > S.now ? ['Masa coba', 'warn', o.trial_ends_at] : ['Masa coba habis', 'off', o.trial_ends_at];
+  return ['Tanpa langganan' + (o.plan_tier === 'per_klien' ? ' · per klien' : ''), ''];
+}
+const daysLeft = d => Math.ceil((endOf(d) - S.now) / 86400000);
+
+async function loadAll() {
+  const [c, tx, st, se, lg, ad] = await Promise.all([
+    sb.rpc('admin_customers'),
+    sb.from('platform_tx').select('*').order('tx_date', { ascending: false }).order('created_at', { ascending: false }),
+    sb.from('platform_staff').select('*').order('full_name'),
+    sb.from('platform_settings').select('data').eq('id', 1).maybeSingle(),
+    sb.from('admin_log').select('*').order('created_at', { ascending: false }).limit(300),
+    sb.rpc('admin_admins')
+  ]);
+  for (const r of [c, tx, st, se, lg, ad]) {
+    if (r.error) {
+      put($('#view'), el('div', { class: 'panel' }, el('h3', {}, 'Data belum bisa dimuat'),
+        el('p', {}, r.error.message), el('p', { class: 'note', style: 'margin-top:.5rem' }, 'Pastikan schema_v9.sql sudah dijalankan di Supabase, lalu klik "Muat ulang data".')));
+      return false;
+    }
+  }
+  S.now = new Date(c.data.now || Date.now());
+  S.orgs = c.data.orgs || []; S.pending = c.data.pending || [];
+  S.tx = tx.data; S.staff = st.data; S.log = lg.data; S.admins = ad.data || [];
+  const d = (se.data && se.data.data) || {};
+  S.settings = Object.assign({}, DEFAULTS, d, { prices: Object.assign({}, DEFAULTS.prices, d.prices) });
+  render();
+  return true;
+}
+
+// ---------- Kerangka ----------
+const NAV = [['ringkasan', 'Ringkasan'], ['customer', 'Customer'], ['jadwal', 'Jadwal on/off'], ['finance', 'Finance'], ['hris', 'HRIS'], ['harga', 'Harga & fitur'], ['log', 'Log admin']];
+function go(p) { page = p; render(); window.scrollTo(0, 0); }
+function render() {
+  for (const c of charts) c.destroy();
+  charts = [];
+  const soon = S.orgs.filter(o => { const s = status(o); return o.kind !== 'personal' && s[2] && s[1] !== 'off' && daysLeft(s[2]) <= 7; }).length;
+  const badge = { customer: S.orgs.filter(online).length, jadwal: soon };
+  put($('#nav'), NAV.map(([k, label]) => el('button', { class: 'item', type: 'button', 'aria-current': page === k ? 'page' : null, onclick: () => go(k),
+    title: k === 'customer' ? 'Angka: sedang online' : k === 'jadwal' ? 'Angka: berakhir dalam 7 hari' : null }, label, badge[k] > 0 && el('b', {}, badge[k]))));
+  (PAGES[page] || PAGES.ringkasan)();
+}
+function addChart(canvas, config) { charts.push(new Chart(canvas, config)); }
+const chartBox = (title, canvas, empty) => el('div', { class: 'panel' }, el('h3', {}, title), empty ? el('p', { class: 'note' }, empty) : el('div', { class: 'chartbox' }, canvas));
+
+// ---------- Ringkasan ----------
+PAGES.ringkasan = () => {
+  const wo = S.orgs.filter(o => o.kind !== 'personal'), pers = S.orgs.filter(o => o.kind === 'personal');
+  const live = S.orgs.filter(online);
+  const subs = wo.filter(o => status(o)[1] === 'on'), trial = wo.filter(o => status(o)[1] === 'warn');
+  const mk = monthKey(new Date());
+  const inM = sum(S.tx.filter(t => t.kind === 'in' && t.tx_date.slice(0, 7) === mk), t => t.amount);
+  const outM = sum(S.tx.filter(t => t.kind === 'out' && t.tx_date.slice(0, 7) === mk), t => t.amount);
+  const toCust = st => () => { S.filter = { q: '', kind: st.kind || '', st: st.st || '' }; go('customer'); };
+  const months = lastMonths(6);
+  const c1 = el('canvas'), c2 = el('canvas');
+  const ending = wo.map(o => ({ o, s: status(o) })).filter(x => x.s[2] && x.s[1] !== 'off' && daysLeft(x.s[2]) <= 14).sort((a, b) => endOf(a.s[2]) - endOf(b.s[2]));
+
+  put($('#view'),
+    head('Ringkasan', 'Keadaan Melda Hub saat ini · ' + fmtTime(S.now)),
+    el('div', { class: 'stats' },
+      stat(S.orgs.length, 'Total customer', '', toCust({})),
+      stat(wo.length, 'Wedding organizer', '', toCust({ kind: 'wo' })),
+      stat(pers.length, 'Perorangan', '', toCust({ kind: 'personal' })),
+      stat(live.length, 'Sedang online', '', toCust({ st: 'online' })),
+      stat(subs.length, 'WO berlangganan', '', toCust({ kind: 'wo', st: 'on' })),
+      stat(trial.length, 'WO masa coba', '', toCust({ kind: 'wo', st: 'warn' })),
+      stat(money(inM), 'Pemasukan bulan ini', 'pos', () => go('finance')),
+      stat(money(inM - outM), 'Laba bulan ini', inM - outM < 0 ? 'neg' : 'pos', () => go('finance'))),
+    el('div', { class: 'grid2' },
+      chartBox('Pendaftar 6 bulan terakhir', c1, !S.orgs.length && 'Belum ada customer.'),
+      chartBox('Pemasukan dan pengeluaran 6 bulan', c2, !S.tx.length && 'Belum ada transaksi. Catat di menu Finance.')),
+    el('div', { class: 'grid2' },
+      el('div', { class: 'panel' }, el('h3', {}, 'Berakhir dalam 14 hari'),
+        ending.length ? el('ul', { class: 'rows' }, ending.map(({ o, s }) => el('li', {},
+          el('div', {}, el('b', {}, o.name), el('small', {}, s[0] + ' · sampai ' + fmtDate(s[2]) + ' · ' + daysLeft(s[2]) + ' hari lagi')),
+          link('Kelola', () => openCustomer(o)))))
+          : el('p', { class: 'note' }, 'Tidak ada masa coba atau langganan yang akan berakhir.')),
+      el('div', { class: 'panel' }, el('h3', {}, 'Sedang online'),
+        live.length ? el('ul', { class: 'rows' }, live.map(o => el('li', {},
+          el('div', {}, el('b', {}, el('span', { class: 'dot live' }), o.name), el('small', {}, (o.kind === 'personal' ? 'Perorangan' : 'WO') + ' · ' + (o.owner_email || ''))),
+          link('Kelola', () => openCustomer(o)))))
+          : el('p', { class: 'note' }, 'Tidak ada yang online. Dihitung online bila aktif dalam 10 menit terakhir.'))));
+
+  if (S.orgs.length) addChart(c1, { type: 'bar', data: { labels: months.map(monthLabel), datasets: [
+    { label: 'WO', data: months.map(m => wo.filter(o => monthKey(o.created_at) === m).length), backgroundColor: '#12233f', borderRadius: 4 },
+    { label: 'Perorangan', data: months.map(m => pers.filter(o => monthKey(o.created_at) === m).length), backgroundColor: '#b08d4c', borderRadius: 4 }] },
+    options: { maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } } } });
+  if (S.tx.length) addChart(c2, { type: 'bar', data: { labels: months.map(monthLabel), datasets: [
+    { label: 'Pemasukan', data: months.map(m => sum(S.tx.filter(t => t.kind === 'in' && t.tx_date.slice(0, 7) === m), t => t.amount)), backgroundColor: '#2f6b4a', borderRadius: 4 },
+    { label: 'Pengeluaran', data: months.map(m => sum(S.tx.filter(t => t.kind === 'out' && t.tx_date.slice(0, 7) === m), t => t.amount)), backgroundColor: '#a3392f', borderRadius: 4 }] },
+    options: { maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { callback: v => (v / 1000).toLocaleString('id-ID') + ' rb' } } } } });
+};
+
+// ---------- Customer ----------
+PAGES.customer = () => {
+  const search = el('input', { type: 'search', class: 'search', placeholder: 'Cari nama, alamat, atau email…', 'aria-label': 'Cari customer' });
+  search.value = S.filter.q;
+  const kind = picker([['', 'Semua jenis'], ['wo', 'Wedding organizer'], ['personal', 'Perorangan']], S.filter.kind, 'Jenis akun');
+  const st = picker([['', 'Semua status'], ['on', 'Berlangganan / fitur dibuka'], ['warn', 'Masa coba'], ['off', 'Sudah habis'], ['none', 'Tanpa langganan / gratis'], ['online', 'Sedang online']], S.filter.st, 'Status');
+  const holder = el('div');
+  const draw = () => {
+    S.filter = { q: search.value, kind: kind.value, st: st.value };
+    const q = search.value.trim().toLowerCase();
+    const rows = S.orgs.filter(o => {
+      const s = status(o)[1] || 'none';
+      if (kind.value && (kind.value === 'personal') !== (o.kind === 'personal')) return false;
+      if (st.value === 'online' ? !online(o) : st.value && st.value !== s) return false;
+      return !q || [o.name, o.slug, o.owner_email, o.owner_name].some(v => (v || '').toLowerCase().includes(q));
+    });
+    put(holder, table([
+      { label: 'Customer', cell: o => [el('b', {}, o.name), el('small', {}, o.kind === 'personal' ? 'Terdaftar ' + fmtDate(o.created_at) : '/' + o.slug + ' · terdaftar ' + fmtDate(o.created_at))] },
+      { label: 'Jenis', cell: o => el('span', { class: 'badge ' + (o.kind === 'personal' ? 'gold' : 'on') }, o.kind === 'personal' ? 'Perorangan' : 'WO') },
+      { label: 'Pemilik', cell: o => [o.owner_name || '—', el('small', {}, o.owner_email || 'Email tidak tercatat')] },
+      { label: 'Paket', cell: o => { const s = status(o); return [el('span', { class: 'badge ' + s[1] }, s[0]), s[2] && el('small', {}, 'Sampai ' + fmtDate(s[2]))]; } },
+      { label: 'Acara / tim', cell: o => o.events + ' acara · ' + o.members + ' orang' },
+      { label: 'Online', cell: o => [el('span', {}, el('span', { class: 'dot' + (online(o) ? ' live' : '') }), online(o) ? 'Online' : 'Offline'), el('small', {}, 'Terakhir: ' + ago(o.last_seen))] },
+      { label: 'Total bayar', num: true, cell: o => money(o.paid_total) },
+      { label: '', ops: true, cell: o => [link('Kelola', () => openCustomer(o)), link('Masuk akun', () => enterAs(o))] }
+    ], rows, S.orgs.length ? 'Tidak ada yang cocok dengan saringan ini.' : 'Belum ada customer yang mendaftar.'));
+  };
+  search.addEventListener('input', draw); kind.addEventListener('change', draw); st.addEventListener('change', draw);
+  put($('#view'),
+    head('Customer', 'Semua akun yang terdaftar di hub: wedding organizer dan perorangan. "Kelola" untuk mengatur paket dan fitur; "Masuk akun" membuka hub sebagai pemilik akun itu dan selalu tercatat di Log admin.',
+      btn('Unduh CSV', () => exportCsv('customer-melda.csv',
+        ['Nama', 'Jenis', 'Alamat', 'Pemilik', 'Email', 'Paket', 'Sampai', 'Acara', 'Tim', 'Terakhir online', 'Total bayar', 'Terdaftar'],
+        S.orgs.map(o => { const s = status(o); return [o.name, o.kind === 'personal' ? 'Perorangan' : 'WO', o.slug, o.owner_name, o.owner_email, s[0], s[2] ? iso(endOf(s[2])) : '', o.events, o.members, o.last_seen ? fmtTime(o.last_seen) : '', o.paid_total, iso(o.created_at)]; })), 'ghost')),
+    el('div', { class: 'toolbar' }, search, kind, st),
+    holder,
+    el('div', { class: 'panel' }, el('h3', {}, 'Sudah membuat akun, belum memilih jenis akun (' + S.pending.length + ')'),
+      S.pending.length ? table([
+        { label: 'Email', cell: u => u.email },
+        { label: 'Mendaftar', cell: u => fmtTime(u.created_at) },
+        { label: 'Terakhir masuk', cell: u => u.last_sign_in_at ? fmtTime(u.last_sign_in_at) : 'Belum pernah (email belum dikonfirmasi?)' }
+      ], S.pending) : el('p', { class: 'note' }, 'Tidak ada. Admin Melda yang tidak punya akun WO juga muncul di sini.')));
+  draw();
+};
+
+function exportCsv(name, header, rows) {
+  const cell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const text = '\ufeff' + [header, ...rows].map(r => r.map(cell).join(',')).join('\r\n');
+  const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/csv' })), download: name });
+  document.body.append(a); a.click(); a.remove();
+}
+
+async function enterAs(o) {
+  if (!confirm('Masuk ke hub sebagai pemilik akun "' + o.name + '" (' + (o.owner_email || 'tanpa email') + ')?\n\n' +
+    '• Tindakan ini dicatat di Log admin.\n• Hub akan terbuka di tab baru. Bila Anda sedang masuk ke hub dengan akun lain di browser ini, sesi itu akan diganti.\n• Apa pun yang Anda ubah di sana benar-benar mengubah data pelanggan.')) return;
+  const win = window.open('', '_blank');
+  const res = await sb.functions.invoke('masuk-akun', { body: { org_id: o.id } });
+  let message = res.error && res.error.message;
+  if (res.error && res.error.context && res.error.context.json) { try { const j = await res.error.context.json(); if (j && j.error) message = j.error; } catch (e) { /* pakai pesan bawaan */ } }
+  if (res.error || !res.data || !res.data.url) {
+    if (win) win.close();
+    return fail(message || (res.data && res.data.error) || 'Fungsi masuk-akun belum terpasang di Supabase.');
+  }
+  if (win) { win.opener = null; win.location.href = res.data.url; } else location.href = res.data.url;
+  loadAll();
+}
+
+async function openCustomer(o) {
+  const { data, error } = await sb.rpc('admin_customer', { p_org: o.id });
+  if (error) return fail(error);
+  const s = status(o), personal = o.kind === 'personal';
+  const free = S.settings.personal_free || [];
+  const lockable = Object.keys(TABS).filter(k => !free.includes(k));
+  const pays = S.tx.filter(t => t.org_id === o.id);
+
+  const eventBlock = ev => {
+    if (!personal) return el('li', {}, el('div', {}, el('b', {}, ev.couple_name), el('small', {}, fmtDate(ev.event_date) + ' · ' + (ev.status || ''))));
+    const all = ev.unlocks.includes('all');
+    const box = (k, label) => {
+      const c = el('input', { type: 'checkbox' });
+      c.checked = ev.unlocks.includes(k);
+      c.addEventListener('change', async () => {
+        const on = c.checked, amt = k === 'all' ? price('personal_all') : price('personal_item');
+        c.disabled = true;
+        const r = await sb.rpc('admin_set_unlock', { p_event: ev.id, p_feature: k, p_on: on, p_amount: on ? amt : null });
+        c.disabled = false;
+        if (r.error) { c.checked = !on; return fail(r.error); }
+        if (on && confirm('Fitur dibuka.\n\nCatat pembayaran ' + money(amt) + ' ke Finance?\nOK = catat. Batal = tidak dicatat (misalnya gratis atau sudah dicatat).')) {
+          const t = await sb.from('platform_tx').insert({ kind: 'in', category: 'Buka fitur perorangan', amount: amt, org_id: o.id, note: (k === 'all' ? 'Semua fitur' : TABS[k]) + ' · ' + ev.couple_name });
+          if (t.error) fail(t.error);
+        }
+        toast(on ? 'Fitur dibuka. Pelanggan perlu memuat ulang halamannya.' : 'Fitur dikunci lagi. Datanya tetap ada.');
+        await loadAll();
+        const fresh = S.orgs.find(x => x.id === o.id);
+        if (fresh) openCustomer(fresh);
+      });
+      return el('label', { class: 'check' }, c, label);
+    };
+    return el('li', { style: 'display:block' }, el('b', {}, ev.couple_name), el('small', {}, fmtDate(ev.event_date) + ' · gratis: ' + free.map(k => TABS[k]).filter(Boolean).join(', ')),
+      el('div', { style: 'margin-top:.3rem' }, box('all', 'Semua fitur (' + money(price('personal_all')) + ')')),
+      el('div', { class: 'feat' }, lockable.map(k => box(k, TABS[k] + (all ? ' (ikut terbuka)' : '')))));
+  };
+
+  openPanel(o.name,
+    el('dl', { class: 'kv' },
+      el('dt', {}, 'Jenis'), el('dd', {}, personal ? 'Perorangan' : 'Wedding organizer · /' + o.slug),
+      el('dt', {}, 'Pemilik'), el('dd', {}, (o.owner_name || '—') + ' · ' + (o.owner_email || 'email tidak tercatat')),
+      o.office_phone && el('dt', {}, 'Telepon'), o.office_phone && el('dd', {}, el('a', { href: 'https://wa.me/' + waNum(o.office_phone), target: '_blank', rel: 'noopener' }, o.office_phone)),
+      el('dt', {}, 'Paket'), el('dd', {}, el('span', { class: 'badge ' + s[1] }, s[0]), s[2] ? ' sampai ' + fmtDate(s[2]) : ''),
+      !personal && el('dt', {}, 'Jatah acara'), !personal && el('dd', {}, o.event_quota + ' acara aktif tanpa langganan'),
+      el('dt', {}, 'Terdaftar'), el('dd', {}, fmtTime(o.created_at)),
+      el('dt', {}, 'Terakhir online'), el('dd', {}, ago(o.last_seen)),
+      el('dt', {}, 'Total bayar'), el('dd', {}, money(o.paid_total) + (pays.length ? ' · ' + pays.length + ' transaksi' : ''))),
+    el('div', { class: 'actions', style: 'margin-top:.8rem' },
+      !personal && btn('Ubah paket', () => openPlan(o), 'small'),
+      btn('Masuk akun', () => enterAs(o), 'small ghost')),
+    el('h4', {}, personal ? 'Fitur per acara (centang = terbuka)' : 'Acara (' + data.events.length + ')'),
+    data.events.length ? el('ul', { class: 'rows' }, data.events.map(eventBlock)) : el('p', { class: 'note' }, 'Belum ada acara.'),
+    el('h4', {}, 'Anggota akun (' + data.members.length + ')'),
+    el('ul', { class: 'rows' }, data.members.map(m => el('li', {},
+      el('div', {}, el('b', {}, m.full_name || m.email || '—'), el('small', {}, (m.email || '') + ' · ' + m.role)),
+      el('small', {}, 'Online: ' + ago(m.last_seen_at))))));
+}
+
+function openPlan(o) {
+  let inp;
+  const base = () => { const cur = o.plan === 'pro' && o.paid_until && endOf(o.paid_until) > S.now ? endOf(o.paid_until) : S.now; return cur; };
+  const setSub = (tier, days, key) => () => { inp.plan.value = 'pro'; inp.tier.value = tier; inp.paid_until.value = iso(addDays(base(), days)); inp.amount.value = price(key); };
+  const quick = el('div', {}, el('p', { class: 'note' }, 'Tombol cepat mengisi formulir di bawah; tetap perlu menekan Simpan. Langganan menyala sampai tanggal berakhir, lalu terkunci sendiri. Data pelanggan tidak pernah dihapus.'),
+    el('div', { class: 'quick' },
+      btn('Bulanan +30 hari', setSub('bulanan', 30, 'wo_month'), 'small ghost'),
+      btn('Tahunan +365 hari', setSub('tahunan', 365, 'wo_year'), 'small ghost'),
+      btn('Custom +5 tahun', setSub('custom', 1825, 'wo_custom'), 'small ghost'),
+      btn('Per klien +1 jatah', () => { inp.quota.value = Number(inp.quota.value || 0) + 1; if (inp.plan.value !== 'pro') inp.tier.value = 'per_klien'; inp.amount.value = price('wo_event'); }, 'small ghost'),
+      btn('Masa coba +14 hari', () => { inp.plan.value = 'trial'; inp.tier.value = ''; inp.paid_until.value = ''; const t = new Date(o.trial_ends_at) > S.now ? new Date(o.trial_ends_at) : S.now; inp.trial_ends.value = iso(addDays(t, 14)); inp.amount.value = ''; }, 'small ghost'),
+      btn('Matikan langganan', () => { inp.plan.value = 'free'; inp.paid_until.value = ''; inp.amount.value = ''; }, 'small ghost')));
+  inp = openForm({
+    title: 'Paket: ' + o.name, intro: quick,
+    values: { plan: o.plan, tier: o.plan_tier || '', paid_until: o.paid_until ? iso(endOf(o.paid_until)) : '', trial_ends: o.trial_ends_at ? iso(o.trial_ends_at) : '', quota: o.event_quota },
+    fields: [
+      { k: 'plan', label: 'Status', type: 'select', options: [['trial', 'Masa coba'], ['free', 'Tanpa langganan'], ['pro', 'Berlangganan (semua fitur)']] },
+      { k: 'tier', label: 'Jenis paket', type: 'select', options: [['', '— Tidak ada —'], ...Object.entries(TIERS)] },
+      { k: 'paid_until', label: 'Langganan menyala sampai', type: 'date', hint: 'Wajib bila status Berlangganan.' },
+      { k: 'trial_ends', label: 'Masa coba sampai', type: 'date' },
+      { k: 'quota', label: 'Jatah acara aktif tanpa langganan', type: 'number' },
+      { k: 'amount', label: 'Pembayaran diterima (Rp)', type: 'number', hint: 'Dicatat ke Finance sebagai pemasukan. Kosongkan bila tidak ada pembayaran.' }
+    ],
+    onSave: async out => {
+      if (out.plan === 'pro' && !out.paid_until) return { message: 'Isi tanggal berakhir langganan.' };
+      const r = await sb.rpc('admin_set_plan', { p_org: o.id, p_plan: out.plan, p_tier: out.tier || '', p_paid_until: out.plan === 'pro' ? out.paid_until : null,
+        p_trial_ends: out.trial_ends ? out.trial_ends + 'T23:59:59+07:00' : null, p_quota: out.quota });
+      if (r.error) return r.error;
+      if (out.amount > 0) {
+        const t = await sb.from('platform_tx').insert({ kind: 'in', category: TIER_CAT[out.tier] || 'Lainnya', amount: out.amount, org_id: o.id, note: 'Paket ' + (TIERS[out.tier] || out.plan) + ' · ' + o.name });
+        if (t.error) return { message: 'Paket tersimpan, tetapi pembayaran gagal dicatat: ' + t.error.message };
+      }
+      toast('Paket ' + o.name + ' diperbarui.');
+      await loadAll();
+    }
+  });
+}
+
+// ---------- Jadwal on/off ----------
+PAGES.jadwal = () => {
+  const all = S.orgs.filter(o => o.kind !== 'personal').map(o => ({ o, s: status(o) })).filter(x => x.s[2])
+    .map(x => Object.assign(x, { left: daysLeft(x.s[2]) })).sort((a, b) => a.left - b.left);
+  const pick = picker([['30', 'Berakhir dalam 30 hari'], ['all', 'Semua yang masih menyala'], ['off', 'Sudah mati']], '30', 'Saringan jadwal');
+  const holder = el('div');
+  const draw = () => {
+    const rows = all.filter(x => pick.value === 'off' ? x.s[1] === 'off' : x.s[1] !== 'off' && (pick.value === 'all' || x.left <= 30));
+    if (pick.value === 'off') rows.reverse();
+    put(holder, table([
+      { label: 'Customer', cell: x => [el('b', {}, x.o.name), el('small', {}, x.o.owner_email || '')] },
+      { label: 'Yang menyala', cell: x => el('span', { class: 'badge ' + x.s[1] }, x.s[0]) },
+      { label: 'Mati pada', cell: x => fmtDate(x.s[2]) },
+      { label: 'Sisa', cell: x => x.left < 0 ? Math.abs(x.left) + ' hari lalu' : x.left === 0 ? 'Hari ini' : x.left + ' hari lagi' },
+      { label: '', ops: true, cell: x => [
+        x.o.office_phone && el('a', { class: 'link', target: '_blank', rel: 'noopener',
+          href: 'https://wa.me/' + waNum(x.o.office_phone) + '?text=' + encodeURIComponent('Halo ' + x.o.name + ', ' + (x.s[1] === 'off' ? 'paket Melda Hub Anda sudah berakhir pada ' : 'paket Melda Hub Anda akan berakhir pada ') + fmtDate(x.s[2]) + '. Data Anda tetap aman. Ingin memperpanjang?') }, 'Ingatkan lewat WA'),
+        link('Ubah paket', () => openPlan(x.o))] }
+    ], rows, 'Tidak ada jadwal pada saringan ini.'));
+  };
+  pick.addEventListener('change', draw);
+  put($('#view'),
+    head('Jadwal on/off', 'Kapan masa coba dan langganan tiap WO berakhir. Fitur berbayar menyala sampai tanggal itu, lalu terkunci otomatis; data pelanggan tetap bisa dilihat dan diunduh. Akun perorangan tidak punya tanggal berakhir: fitur yang dibuka berlaku untuk acaranya, dan diatur lewat Customer > Kelola.'),
+    el('div', { class: 'toolbar' }, pick), holder);
+  draw();
+};
+
+// ---------- Finance ----------
+function openTx(row) {
+  let inp;
+  const fill = () => { const cur = inp.category.value; put(inp.category, CATS[inp.kind.value].map(c => el('option', { value: c }, c))); if (CATS[inp.kind.value].includes(cur)) inp.category.value = cur; };
+  inp = openForm({
+    title: row ? 'Edit transaksi' : 'Transaksi baru',
+    values: row || { tx_date: iso(new Date()), kind: 'in' },
+    fields: [
+      { k: 'tx_date', label: 'Tanggal', type: 'date', required: true },
+      { k: 'kind', label: 'Jenis', type: 'select', options: [['in', 'Pemasukan'], ['out', 'Pengeluaran']] },
+      { k: 'category', label: 'Kategori', type: 'select', options: [] },
+      { k: 'amount', label: 'Jumlah (Rp)', type: 'number', required: true },
+      { k: 'org_id', label: 'Customer (bila ada)', type: 'select', options: [['', '— Bukan dari customer —'], ...S.orgs.map(o => [o.id, o.name + (o.kind === 'personal' ? ' (perorangan)' : '')])] },
+      { k: 'note', label: 'Catatan', type: 'textarea' }
+    ],
+    onSave: async out => {
+      if (!(out.amount >= 0)) return { message: 'Jumlah tidak boleh negatif.' };
+      const r = row ? await sb.from('platform_tx').update(out).eq('id', row.id) : await sb.from('platform_tx').insert(out);
+      if (r.error) return r.error;
+      await loadAll();
+    }
+  });
+  fill();
+  if (row) inp.category.value = row.category;
+  if (row && inp.category.value !== row.category) { inp.category.append(el('option', { value: row.category }, row.category)); inp.category.value = row.category; }
+  inp.kind.addEventListener('change', fill);
+}
+PAGES.finance = () => {
+  const keys = [...new Set(S.tx.map(t => t.tx_date.slice(0, 7)))].sort().reverse();
+  const cur = monthKey(new Date());
+  const pick = picker([['', 'Semua bulan'], ...[...new Set([cur, ...keys])].map(k => [k, new Date(k + '-01T00:00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })])], cur, 'Bulan');
+  const kindPick = picker([['', 'Pemasukan dan pengeluaran'], ['in', 'Pemasukan saja'], ['out', 'Pengeluaran saja']], '', 'Jenis');
+  const holder = el('div'), stats = el('div', { class: 'stats' });
+  const rowsNow = () => S.tx.filter(t => (!pick.value || t.tx_date.slice(0, 7) === pick.value) && (!kindPick.value || t.kind === kindPick.value));
+  const draw = () => {
+    const month = S.tx.filter(t => !pick.value || t.tx_date.slice(0, 7) === pick.value);
+    const i = sum(month.filter(t => t.kind === 'in'), t => t.amount), o = sum(month.filter(t => t.kind === 'out'), t => t.amount);
+    put(stats, stat(money(i), 'Pemasukan', 'pos'), stat(money(o), 'Pengeluaran', 'neg'), stat(money(i - o), 'Laba', i - o < 0 ? 'neg' : 'pos'), stat(month.length, 'Transaksi'));
+    put(holder, table([
+      { label: 'Tanggal', cell: t => fmtDate(t.tx_date) },
+      { label: 'Kategori', cell: t => [t.category, t.note && el('small', {}, t.note)] },
+      { label: 'Customer', cell: t => t.org_id ? orgName(t.org_id) || 'Akun terhapus' : '—' },
+      { label: 'Jumlah', num: true, cell: t => el('span', { class: 'amt ' + t.kind }, (t.kind === 'in' ? '+ ' : '− ') + money(t.amount)) },
+      { label: '', ops: true, cell: t => [link('Edit', () => openTx(t)), link('Hapus', async () => {
+        if (!confirm('Hapus transaksi ' + t.category + ' ' + money(t.amount) + '?')) return;
+        const r = await sb.from('platform_tx').delete().eq('id', t.id);
+        if (r.error) return fail(r.error);
+        loadAll();
+      }, 'red')] }
+    ], rowsNow(), 'Belum ada transaksi pada saringan ini.'));
+  };
+  pick.addEventListener('change', draw); kindPick.addEventListener('change', draw);
+  put($('#view'),
+    head('Finance', 'Keuangan Melda Solutions sendiri. Pembayaran yang Anda catat saat mengubah paket atau membuka fitur pelanggan otomatis masuk ke sini.',
+      btn('Unduh CSV', () => exportCsv('finance-melda.csv', ['Tanggal', 'Jenis', 'Kategori', 'Jumlah', 'Customer', 'Catatan'],
+        rowsNow().map(t => [t.tx_date, t.kind === 'in' ? 'Pemasukan' : 'Pengeluaran', t.category, t.amount, orgName(t.org_id) || '', t.note])), 'ghost'),
+      btn('+ Transaksi', () => openTx())),
+    stats, el('div', { class: 'toolbar' }, pick, kindPick), holder);
+  draw();
+};
+
+// ---------- HRIS ----------
+function openStaff(row) {
+  openForm({
+    title: row ? 'Edit pegawai' : 'Tambah pegawai',
+    values: row || { active: true },
+    fields: [
+      { k: 'full_name', label: 'Nama lengkap', required: true },
+      { k: 'position', label: 'Jabatan' },
+      { k: 'phone', label: 'No. telepon / WhatsApp', type: 'tel' },
+      { k: 'email', label: 'Email', type: 'email' },
+      { k: 'joined_at', label: 'Mulai bekerja', type: 'date' },
+      { k: 'salary', label: 'Gaji per bulan (Rp)', type: 'number' },
+      { k: 'note', label: 'Catatan', type: 'textarea' },
+      { k: 'active', label: 'Masih aktif bekerja', type: 'checkbox' }
+    ],
+    onSave: async out => {
+      const r = row ? await sb.from('platform_staff').update(out).eq('id', row.id) : await sb.from('platform_staff').insert(out);
+      if (r.error) return r.error;
+      await loadAll();
+    }
+  });
+}
+PAGES.hris = () => {
+  const isAdmin = s => s.email && S.admins.some(a => (a.email || '').toLowerCase() === s.email.toLowerCase());
+  const setAdmin = async (email, on) => {
+    const r = await sb.rpc('admin_set_admin', { p_email: email, p_on: on });
+    if (r.error) return fail(r.error);
+    toast(on ? email + ' sekarang admin Melda.' : 'Akses admin ' + email + ' dicabut.');
+    loadAll();
+  };
+  put($('#view'),
+    head('HRIS', 'Data tim Melda Solutions. Ini terpisah dari HRIS milik tiap WO di hub.', btn('+ Tambah pegawai', () => openStaff())),
+    el('div', { class: 'stats' },
+      stat(S.staff.filter(s => s.active).length, 'Pegawai aktif'),
+      stat(money(sum(S.staff.filter(s => s.active), s => s.salary)), 'Gaji per bulan'),
+      stat(S.admins.length, 'Punya akses panel admin')),
+    table([
+      { label: 'Nama', cell: s => [el('b', {}, s.full_name), isAdmin(s) && el('span', { class: 'badge gold' }, 'Admin'), s.note && el('small', {}, s.note)] },
+      { label: 'Jabatan', cell: s => s.position || '—' },
+      { label: 'Kontak', cell: s => [s.phone ? el('a', { href: 'https://wa.me/' + waNum(s.phone), target: '_blank', rel: 'noopener' }, s.phone) : '—', s.email && el('small', {}, s.email)] },
+      { label: 'Mulai', cell: s => fmtDate(s.joined_at) },
+      { label: 'Gaji', num: true, cell: s => s.salary != null ? money(s.salary) : '—' },
+      { label: 'Status', cell: s => el('span', { class: 'badge ' + (s.active ? 'on' : '') }, s.active ? 'Aktif' : 'Nonaktif') },
+      { label: '', ops: true, cell: s => [link('Edit', () => openStaff(s)), link('Hapus', async () => {
+        if (!confirm('Hapus ' + s.full_name + ' dari HRIS Melda?' + (isAdmin(s) ? '\nAkses adminnya TIDAK ikut dicabut; cabut di bawah bila perlu.' : ''))) return;
+        const r = await sb.from('platform_staff').delete().eq('id', s.id);
+        if (r.error) return fail(r.error);
+        loadAll();
+      }, 'red')] }
+    ], S.staff, 'Belum ada pegawai. Klik "Tambah pegawai".'),
+    el('div', { class: 'panel' }, el('h3', {}, 'Akses panel admin'),
+      el('p', { class: 'note', style: 'margin-bottom:.5rem' }, 'Semua admin punya kuasa penuh: melihat semua customer, mengubah paket dan harga, serta masuk ke akun pelanggan. Beri hanya kepada orang yang benar-benar dipercaya. Orangnya harus sudah punya akun di hub.meldasolutions.com dengan email yang sama.'),
+      el('ul', { class: 'rows' }, S.admins.map(a => el('li', {},
+        el('div', {}, el('b', {}, a.email), el('small', {}, 'Sejak ' + fmtDate(a.since) + (a.user_id === S.user.id ? ' · Anda' : ''))),
+        a.user_id !== S.user.id && link('Cabut', () => { if (confirm('Cabut akses admin ' + a.email + '?')) setAdmin(a.email, false); }, 'red')))),
+      el('div', { class: 'actions', style: 'margin-top:.6rem' }, btn('+ Tambah admin', () => openForm({
+        title: 'Tambah admin Melda',
+        fields: [{ k: 'email', label: 'Email akun orang itu', type: 'email', required: true, hint: 'Email yang dipakai mendaftar di hub.meldasolutions.com.' }],
+        saveLabel: 'Jadikan admin',
+        onSave: async out => { const r = await sb.rpc('admin_set_admin', { p_email: out.email, p_on: true }); if (r.error) return r.error; toast(out.email + ' sekarang admin Melda.'); await loadAll(); }
+      }), 'small'))));
+};
+
+// ---------- Harga & fitur ----------
+PAGES.harga = () => {
+  const inputs = {}, free = {};
+  for (const k of Object.keys(PRICE_LABELS)) { inputs[k] = el('input', { type: 'number', min: 0, step: 1000 }); inputs[k].value = price(k); }
+  const wa = el('input', { type: 'tel', placeholder: '6285755755424' });
+  wa.value = S.settings.wa || '';
+  for (const k of Object.keys(TABS)) {
+    free[k] = el('input', { type: 'checkbox', disabled: k === 'ringkasan' });
+    free[k].checked = k === 'ringkasan' || (S.settings.personal_free || []).includes(k);
+  }
+  const msg = el('div', { class: 'msg err', hidden: true });
+  const save = btn('Simpan pengaturan', async () => {
+    const prices = {};
+    for (const k of Object.keys(PRICE_LABELS)) { const v = Number(inputs[k].value); if (!(v >= 0) || inputs[k].value === '') { msg.hidden = false; msg.textContent = 'Harga "' + PRICE_LABELS[k] + '" belum benar.'; return; } prices[k] = v; }
+    const num = waNum(wa.value);
+    if (num.length < 9) { msg.hidden = false; msg.textContent = 'Nomor WhatsApp belum benar.'; return; }
+    msg.hidden = true;
+    const data = Object.assign({}, S.settings, { prices, wa: num, personal_free: Object.keys(TABS).filter(k => free[k].checked) });
+    save.disabled = true;
+    const r = await sb.rpc('admin_save_settings', { p_data: data });
+    save.disabled = false;
+    if (r.error) return fail(r.error);
+    toast('Tersimpan. Hub memakai harga baru saat pelanggan memuat ulang halamannya.');
+    loadAll();
+  });
+  put($('#view'),
+    head('Harga & fitur', 'Harga yang tampil di hub, fitur apa saja yang gratis untuk akun perorangan, dan nomor WhatsApp tujuan konfirmasi pembayaran.'),
+    el('div', { class: 'grid2' },
+      el('div', { class: 'panel' }, el('h3', {}, 'Biaya berlangganan'),
+        Object.keys(PRICE_LABELS).map(k => el('label', {}, PRICE_LABELS[k] + ' (Rp)', inputs[k])),
+        el('label', {}, 'Nomor WhatsApp konfirmasi pembayaran', wa, el('small', {}, 'Format internasional tanpa tanda +, misalnya 62857…'))),
+      el('div', { class: 'panel' }, el('h3', {}, 'Fitur gratis akun perorangan'),
+        el('p', { class: 'note' }, 'Yang dicentang bisa dipakai tanpa bayar. Sisanya terlihat tetapi terkunci sampai dibuka. Mengubah daftar ini langsung berlaku untuk semua akun perorangan, termasuk yang sudah ada.'),
+        el('div', { class: 'feat', style: 'margin-top:.4rem' }, Object.keys(TABS).map(k => el('label', { class: 'check' }, free[k], TABS[k]))))),
+    msg, el('div', { class: 'actions', style: 'margin-top:.6rem' }, save));
+};
+
+// ---------- Log ----------
+PAGES.log = () => {
+  const detail = l => {
+    const d = l.detail || {};
+    if (l.action === 'masuk_akun') return 'Sebagai ' + (d.sebagai || '?');
+    if (l.action === 'ubah_paket') return [d.paket, TIERS[d.jenis], d.sampai && 'sampai ' + fmtDate(d.sampai), d.jatah_acara != null && 'jatah ' + d.jatah_acara].filter(Boolean).join(' · ');
+    if (l.action === 'buka_fitur' || l.action === 'tutup_fitur') return d.fitur === 'all' ? 'Semua fitur' : TABS[d.fitur] || d.fitur;
+    if (l.action === 'admin_tambah' || l.action === 'admin_cabut') return d.email;
+    return '';
+  };
+  put($('#view'),
+    head('Log admin', 'Catatan tindakan admin: siapa, kapan, dan terhadap akun mana. Catatan ini tidak bisa diubah atau dihapus dari panel. Menampilkan 300 terakhir.'),
+    table([
+      { label: 'Waktu', cell: l => fmtTime(l.created_at) },
+      { label: 'Admin', cell: l => l.admin_email || '—' },
+      { label: 'Tindakan', cell: l => el('span', { class: 'badge ' + (l.action === 'masuk_akun' ? 'gold' : '') }, ACTIONS[l.action] || l.action) },
+      { label: 'Akun', cell: l => l.org_id ? orgName(l.org_id) || (l.detail && l.detail.akun) || 'Akun terhapus' : '—' },
+      { label: 'Rincian', cell: detail }
+    ], S.log, 'Belum ada tindakan yang tercatat.'));
+};
+
+// ---------- Masuk dan keluar ----------
+function show(id) { for (const k of ['login', 'app']) $('#' + k).hidden = k !== id; }
+function loginMsg(text) { const m = $('#loginMsg'); m.hidden = !text; m.textContent = text || ''; }
+async function boot() {
+  const { data } = await sb.auth.getSession();
+  if (!data.session) return show('login');
+  const r = await sb.rpc('is_platform_admin');
+  if (r.error || !r.data) {
+    const email = data.session.user.email;
+    await sb.auth.signOut();
+    show('login');
+    return loginMsg(r.error ? 'Panel admin belum siap: ' + r.error.message : 'Akun ' + email + ' bukan admin Melda. Pelanggan masuk lewat hub.meldasolutions.com.');
+  }
+  S.user = data.session.user;
+  $('#whoami').textContent = S.user.email;
+  show('app');
+  await loadAll();
+}
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  loginMsg('');
+  const b = $('#loginBtn');
+  b.disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: $('#fEmail').value.trim(), password: $('#fPass').value });
+  b.disabled = false;
+  if (error) return loginMsg(/invalid login/i.test(error.message) ? 'Email atau password salah.' : error.message);
+  $('#fPass').value = '';
+  boot();
+});
+$('#logoutBtn').addEventListener('click', async () => { await sb.auth.signOut(); loginMsg(''); show('login'); });
+$('#reloadBtn').addEventListener('click', async () => { if (await loadAll()) toast('Data dimuat ulang.'); });
+// Segarkan status online tiap 2 menit selama halaman Ringkasan terbuka
+setInterval(() => { if (S.user && page === 'ringkasan' && !dlg.open && !document.hidden) loadAll(); }, 120000);
+boot();
+</script>
+</body>
+</html>
