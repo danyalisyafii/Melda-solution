@@ -274,6 +274,7 @@ function openPanel(title, ...nodes) {
 // ---------- Data ----------
 const DEFAULTS = {
   personal_free: ['ringkasan', 'checklist', 'tamu'],
+  personal_trial_minutes: 60,
   prices: { personal_item: 10000, personal_all: 50000, wo_event: 150000, wo_month: 850000, wo_year: 8000000, wo_custom: 30000000 },
   wa: '6285755755424'
 };
@@ -286,7 +287,7 @@ const TIER_CAT = { bulanan: 'Langganan WO', tahunan: 'Langganan WO', custom: 'Pa
 const CATS = { in: ['Langganan WO', 'Per klien', 'Buka fitur perorangan', 'Paket custom', 'Lainnya'],
   out: ['Server & domain', 'Gaji', 'Iklan & promosi', 'Operasional', 'Pajak', 'Lainnya'] };
 const ACTIONS = { ubah_paket: 'Ubah paket', buka_fitur: 'Buka fitur', tutup_fitur: 'Tutup fitur', masuk_akun: 'Masuk ke akun pelanggan',
-  ubah_harga: 'Ubah harga / fitur gratis', admin_tambah: 'Tambah admin', admin_cabut: 'Cabut admin' };
+  ubah_harga: 'Ubah harga, fitur & uji coba', admin_tambah: 'Tambah admin', admin_cabut: 'Cabut admin' };
 const S = { user: null, now: new Date(), orgs: [], pending: [], tx: [], staff: [], admins: [], log: [], settings: DEFAULTS, filter: { q: '', kind: '', st: '' } };
 let page = 'ringkasan', charts = [];
 const PAGES = {};
@@ -708,6 +709,12 @@ PAGES.hris = () => {
 };
 
 // ---------- Harga & fitur ----------
+function fmtTrialDuration(min) {
+  const m = Math.round(Number(min) || 0);
+  if (m <= 0) return '0 menit';
+  const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), r = m % 60;
+  return [d && d + ' hari', h && h + ' jam', r && r + ' menit'].filter(Boolean).join(' ');
+}
 PAGES.harga = () => {
   const inputs = {}, free = {};
   for (const k of Object.keys(PRICE_LABELS)) { inputs[k] = el('input', { type: 'number', min: 0, step: 1000 }); inputs[k].value = price(k); }
@@ -717,30 +724,66 @@ PAGES.harga = () => {
     free[k] = el('input', { type: 'checkbox', disabled: k === 'ringkasan' });
     free[k].checked = k === 'ringkasan' || (S.settings.personal_free || []).includes(k);
   }
+  const curTrial = Math.max(1, Math.round(Number(S.settings.personal_trial_minutes) || DEFAULTS.personal_trial_minutes));
+  const initUnit = curTrial % 1440 === 0 ? 1440 : curTrial % 60 === 0 ? 60 : 1;
+  const trialVal = el('input', { type: 'number', min: 1, step: 1 });
+  trialVal.value = curTrial / initUnit;
+  const trialUnit = picker([[1, 'Menit'], [60, 'Jam'], [1440, 'Hari']], initUnit, 'Satuan durasi uji coba');
+  const trialHint = el('small', {});
+  const calcTrialMinutes = () => Math.round(Number(trialVal.value) * Number(trialUnit.value));
+  const updateTrialHint = () => {
+    const total = calcTrialMinutes();
+    if (!(Number(trialVal.value) > 0) || !Number.isFinite(total)) trialHint.textContent = 'Masukkan angka lebih dari 0.';
+    else trialHint.textContent = 'Disimpan sebagai ' + total.toLocaleString('id-ID') + ' menit (' + fmtTrialDuration(total) + '). Maksimal 30 hari (43.200 menit).';
+  };
+  const setTrialPreset = (val, unit) => () => { trialVal.value = val; trialUnit.value = String(unit); updateTrialHint(); };
+  trialVal.addEventListener('input', updateTrialHint);
+  trialUnit.addEventListener('change', updateTrialHint);
+  updateTrialHint();
+
   const msg = el('div', { class: 'msg err', hidden: true });
   const save = btn('Simpan pengaturan', async () => {
     const prices = {};
     for (const k of Object.keys(PRICE_LABELS)) { const v = Number(inputs[k].value); if (!(v >= 0) || inputs[k].value === '') { msg.hidden = false; msg.textContent = 'Harga "' + PRICE_LABELS[k] + '" belum benar.'; return; } prices[k] = v; }
     const num = waNum(wa.value);
     if (num.length < 9) { msg.hidden = false; msg.textContent = 'Nomor WhatsApp belum benar.'; return; }
+    const trialMinutes = calcTrialMinutes();
+    if (!Number.isInteger(trialMinutes) || trialMinutes < 1 || trialMinutes > 43200 || trialVal.value === '') {
+      msg.hidden = false; msg.textContent = 'Durasi uji coba akun perorangan harus antara 1 menit sampai 30 hari (43.200 menit).'; return;
+    }
     msg.hidden = true;
-    const data = Object.assign({}, S.settings, { prices, wa: num, personal_free: Object.keys(TABS).filter(k => free[k].checked) });
+    const data = Object.assign({}, S.settings, { prices, wa: num, personal_free: Object.keys(TABS).filter(k => free[k].checked), personal_trial_minutes: trialMinutes });
     save.disabled = true;
     const r = await sb.rpc('admin_save_settings', { p_data: data });
     save.disabled = false;
     if (r.error) return fail(r.error);
-    toast('Tersimpan. Hub memakai harga baru saat pelanggan memuat ulang halamannya.');
+    toast('Tersimpan. Hub memakai harga & durasi uji coba baru saat pelanggan memuat ulang halamannya.');
     loadAll();
   });
   put($('#view'),
-    head('Harga & fitur', 'Harga yang tampil di hub, fitur apa saja yang gratis untuk akun perorangan, dan nomor WhatsApp tujuan konfirmasi pembayaran.'),
+    head('Harga & fitur', 'Harga yang tampil di hub, fitur gratis dan durasi uji coba akun perorangan, serta nomor WhatsApp tujuan konfirmasi pembayaran.'),
     el('div', { class: 'grid2' },
       el('div', { class: 'panel' }, el('h3', {}, 'Biaya berlangganan'),
         Object.keys(PRICE_LABELS).map(k => el('label', {}, PRICE_LABELS[k] + ' (Rp)', inputs[k])),
         el('label', {}, 'Nomor WhatsApp konfirmasi pembayaran', wa, el('small', {}, 'Format internasional tanpa tanda +, misalnya 62857…'))),
-      el('div', { class: 'panel' }, el('h3', {}, 'Fitur gratis akun perorangan'),
-        el('p', { class: 'note' }, 'Yang dicentang bisa dipakai tanpa bayar. Sisanya terlihat tetapi terkunci sampai dibuka. Mengubah daftar ini langsung berlaku untuk semua akun perorangan, termasuk yang sudah ada.'),
-        el('div', { class: 'feat', style: 'margin-top:.4rem' }, Object.keys(TABS).map(k => el('label', { class: 'check' }, free[k], TABS[k]))))),
+      el('div', {},
+        el('div', { class: 'panel' }, el('h3', {}, 'Fitur gratis akun perorangan'),
+          el('p', { class: 'note' }, 'Yang dicentang bisa dipakai tanpa bayar. Sisanya terlihat tetapi terkunci sampai dibuka. Mengubah daftar ini langsung berlaku untuk semua akun perorangan, termasuk yang sudah ada.'),
+          el('div', { class: 'feat', style: 'margin-top:.4rem' }, Object.keys(TABS).map(k => el('label', { class: 'check' }, free[k], TABS[k])))),
+        el('div', { class: 'panel' }, el('h3', {}, 'Durasi uji coba gratis (akun perorangan)'),
+          el('p', { class: 'note' }, 'Berlaku untuk tombol "Coba gratis" satu kali di fitur yang terkunci. Setelah waktu habis, fitur terkunci lagi otomatis. Uji coba yang sudah berjalan mengikuti waktu berakhir saat dimulai.'),
+          el('div', { class: 'cols2', style: 'margin-top:.2rem' },
+            el('label', {}, 'Lama akses', trialVal),
+            el('label', {}, 'Satuan', trialUnit)),
+          el('div', { style: 'margin-top:.3rem' }, trialHint),
+          el('div', { class: 'quick' },
+            btn('15 menit', setTrialPreset(15, 1), 'small ghost'),
+            btn('30 menit', setTrialPreset(30, 1), 'small ghost'),
+            btn('1 jam', setTrialPreset(1, 60), 'small ghost'),
+            btn('3 jam', setTrialPreset(3, 60), 'small ghost'),
+            btn('24 jam', setTrialPreset(24, 60), 'small ghost'),
+            btn('3 hari', setTrialPreset(3, 1440), 'small ghost'),
+            btn('7 hari', setTrialPreset(7, 1440), 'small ghost'))))),
     msg, el('div', { class: 'actions', style: 'margin-top:.6rem' }, save));
 };
 
