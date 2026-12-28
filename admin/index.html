@@ -468,9 +468,33 @@ async function openCustomer(o) {
   const { data, error } = await sb.rpc('admin_customer', { p_org: o.id });
   if (error) return fail(error);
   const s = status(o), personal = o.kind === 'personal';
+  const iv = personal ? await sb.rpc('inv_admin_list', { p_org: o.id }) : null, inv = iv && !iv.error ? iv.data : null;   // null = schema_v15_undangan.sql belum dijalankan
   const free = S.settings.personal_free || [];
   const lockable = Object.keys(TABS).filter(k => !free.includes(k));
   const pays = S.tx.filter(t => t.org_id === o.id);
+
+  // Undangan online perorangan: dibuka setelah pembayaran lewat WhatsApp dicek.
+  const invBlock = ev => {
+    if (!inv) return el('p', { class: 'note' }, 'Undangan online belum bisa diatur: jalankan schema_v15_undangan.sql di Supabase.');
+    const site = inv.sites[ev.id];
+    if (site) return el('p', { class: 'note' }, 'Undangan online terbuka: /' + site.slug + ' · ' + (site.filled ? 'sudah terbit' : 'belum diisi') + ' · terhapus otomatis ' + fmtDate(site.expires_at));
+    const b = btn('Buka undangan online (' + money(inv.price) + ')', async () => {
+      if (!confirm('Buka undangan online untuk ' + ev.couple_name + '?\n\nPastikan pembayaran sudah masuk. Masa 360 hari mulai dihitung sekarang.')) return;
+      b.disabled = true;
+      const r = await sb.rpc('inv_admin_open', { p_event_id: ev.id });
+      b.disabled = false;
+      if (r.error) return fail(r.error);
+      if (confirm('Undangan dibuka.\n\nCatat pembayaran ' + money(inv.price) + ' ke Finance?\nOK = catat. Batal = tidak dicatat (misalnya gratis atau sudah dicatat).')) {
+        const t = await sb.from('platform_tx').insert({ kind: 'in', category: 'Buka fitur perorangan', amount: inv.price, org_id: o.id, note: 'Undangan online · ' + ev.couple_name });
+        if (t.error) fail(t.error);
+      }
+      toast('Undangan online dibuka. Pelanggan perlu memuat ulang halamannya.');
+      await loadAll();
+      const fresh = S.orgs.find(x => x.id === o.id);
+      if (fresh) openCustomer(fresh);
+    }, 'small');
+    return el('div', { class: 'actions', style: 'margin:.5rem 0' }, b);
+  };
 
   const eventBlock = ev => {
     if (!personal) return el('li', {}, el('div', {}, el('b', {}, ev.couple_name), el('small', {}, fmtDate(ev.event_date) + ' · ' + (ev.status || ''))));
@@ -497,7 +521,7 @@ async function openCustomer(o) {
     };
     return el('li', { style: 'display:block' }, el('b', {}, ev.couple_name), el('small', {}, fmtDate(ev.event_date) + ' · gratis: ' + free.map(k => TABS[k]).filter(Boolean).join(', ')),
       el('div', { style: 'margin-top:.3rem' }, box('all', 'Semua fitur (' + money(price('personal_all')) + ')')),
-      el('div', { class: 'feat' }, lockable.map(k => box(k, TABS[k] + (all ? ' (ikut terbuka)' : '')))));
+      el('div', { class: 'feat' }, lockable.map(k => box(k, TABS[k] + (all ? ' (ikut terbuka)' : '')))), invBlock(ev));
   };
 
   const proBlock = () => {
@@ -823,7 +847,7 @@ PAGES.log = () => {
     const d = l.detail || {};
     if (l.action === 'masuk_akun') return 'Sebagai ' + (d.sebagai || '?');
     if (l.action === 'ubah_paket') return [d.paket, TIERS[d.jenis], d.sampai && 'sampai ' + fmtDate(d.sampai), d.jatah_acara != null && 'jatah ' + d.jatah_acara].filter(Boolean).join(' · ');
-    if (l.action === 'buka_fitur' || l.action === 'tutup_fitur') return d.fitur === 'all' ? 'Semua fitur' : d.fitur === 'finance_pro' ? 'Enterprise Mode' : TABS[d.fitur] || d.fitur;
+    if (l.action === 'buka_fitur' || l.action === 'tutup_fitur') return d.fitur === 'all' ? 'Semua fitur' : d.fitur === 'finance_pro' ? 'Enterprise Mode' : d.fitur === 'undangan' ? 'Undangan online' : TABS[d.fitur] || d.fitur;
     if (l.action === 'admin_tambah' || l.action === 'admin_cabut') return d.email;
     return '';
   };
