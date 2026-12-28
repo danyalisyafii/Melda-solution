@@ -288,7 +288,7 @@ const CATS = { in: ['Langganan WO', 'Per klien', 'Buka fitur perorangan', 'Paket
   out: ['Server & domain', 'Gaji', 'Iklan & promosi', 'Operasional', 'Pajak', 'Lainnya'] };
 const ACTIONS = { ubah_paket: 'Ubah paket', buka_fitur: 'Buka fitur', tutup_fitur: 'Tutup fitur', masuk_akun: 'Masuk ke akun pelanggan',
   ubah_harga: 'Ubah harga, fitur & uji coba', admin_tambah: 'Tambah admin', admin_cabut: 'Cabut admin' };
-const S = { user: null, now: new Date(), orgs: [], pending: [], tx: [], staff: [], admins: [], log: [], settings: DEFAULTS, filter: { q: '', kind: '', st: '' } };
+const S = { user: null, now: new Date(), orgs: [], pending: [], tx: [], staff: [], admins: [], log: [], pro: null, settings: DEFAULTS, filter: { q: '', kind: '', st: '' } };
 let page = 'ringkasan', charts = [];
 const PAGES = {};
 
@@ -308,13 +308,14 @@ function status(o) {
 const daysLeft = d => Math.ceil((endOf(d) - S.now) / 86400000);
 
 async function loadAll() {
-  const [c, tx, st, se, lg, ad] = await Promise.all([
+  const [c, tx, st, se, lg, ad, fp] = await Promise.all([
     sb.rpc('admin_customers'),
     sb.from('platform_tx').select('*').order('tx_date', { ascending: false }).order('created_at', { ascending: false }),
     sb.from('platform_staff').select('*').order('full_name'),
     sb.from('platform_settings').select('data').eq('id', 1).maybeSingle(),
     sb.from('admin_log').select('*').order('created_at', { ascending: false }).limit(300),
-    sb.rpc('admin_admins')
+    sb.rpc('admin_admins'),
+    sb.from('org_features').select('org_id').eq('feature', 'finance_pro')
   ]);
   for (const r of [c, tx, st, se, lg, ad]) {
     if (r.error) {
@@ -326,6 +327,7 @@ async function loadAll() {
   S.now = new Date(c.data.now || Date.now());
   S.orgs = c.data.orgs || []; S.pending = c.data.pending || [];
   S.tx = tx.data; S.staff = st.data; S.log = lg.data; S.admins = ad.data || [];
+  S.pro = fp.error ? null : new Set(fp.data.map(x => x.org_id));   // null = schema_v14_finance_pro.sql belum dijalankan
   const d = (se.data && se.data.data) || {};
   S.settings = Object.assign({}, DEFAULTS, d, { prices: Object.assign({}, DEFAULTS.prices, d.prices) });
   render();
@@ -416,7 +418,7 @@ PAGES.customer = () => {
       { label: 'Customer', cell: o => [el('b', {}, o.name), el('small', {}, o.kind === 'personal' ? 'Terdaftar ' + fmtDate(o.created_at) : '/' + o.slug + ' · terdaftar ' + fmtDate(o.created_at))] },
       { label: 'Jenis', cell: o => el('span', { class: 'badge ' + (o.kind === 'personal' ? 'gold' : 'on') }, o.kind === 'personal' ? 'Perorangan' : 'WO') },
       { label: 'Pemilik', cell: o => [o.owner_name || '—', el('small', {}, o.owner_email || 'Email tidak tercatat')] },
-      { label: 'Paket', cell: o => { const s = status(o); return [el('span', { class: 'badge ' + s[1] }, s[0]), s[2] && el('small', {}, 'Sampai ' + fmtDate(s[2]))]; } },
+      { label: 'Paket', cell: o => { const s = status(o); return [el('span', { class: 'badge ' + s[1] }, s[0]), s[2] && el('small', {}, 'Sampai ' + fmtDate(s[2])), S.pro && S.pro.has(o.id) && el('small', {}, 'Enterprise Mode terbuka')]; } },
       { label: 'Acara / tim', cell: o => o.events + ' acara · ' + o.members + ' orang' },
       { label: 'Online', cell: o => [el('span', {}, el('span', { class: 'dot' + (online(o) ? ' live' : '') }), online(o) ? 'Online' : 'Offline'), el('small', {}, 'Terakhir: ' + ago(o.last_seen))] },
       { label: 'Total bayar', num: true, cell: o => money(o.paid_total) },
@@ -498,6 +500,33 @@ async function openCustomer(o) {
       el('div', { class: 'feat' }, lockable.map(k => box(k, TABS[k] + (all ? ' (ikut terbuka)' : '')))));
   };
 
+  const proBlock = () => {
+    let open = !!S.pro && S.pro.has(o.id);
+    const badge = el('span', { class: 'badge' });
+    const c = el('button', { type: 'button', disabled: !S.pro });
+    const paint = () => {
+      badge.className = 'badge ' + (open ? 'on' : 'gold');
+      badge.textContent = open ? 'Terbuka' : 'Terkunci';
+      c.className = 'btn small' + (open ? ' ghost' : '');
+      c.textContent = open ? 'Kunci Enterprise Mode' : 'Buka Enterprise Mode';
+    };
+    paint();
+    c.addEventListener('click', async () => {
+      const on = !open;
+      c.disabled = true;
+      const r = await sb.rpc('admin_set_finance_pro', { p_org: o.id, p_on: on });
+      c.disabled = false;
+      if (r.error) return fail(r.error);
+      open = on;
+      paint();
+      toast(on ? 'Enterprise Mode dibuka. Pelanggan perlu memuat ulang halamannya.' : 'Enterprise Mode dikunci lagi. Datanya tetap ada.');
+      await loadAll();
+    });
+    return [el('h4', {}, 'Enterprise Mode'),
+      el('div', { class: 'actions' }, badge, c),
+      el('p', { class: 'note' }, S.pro ? 'Kas & Bank, Laporan Arus Kas, serta Jurnal & CoA di menu Finance.' : 'Belum bisa diatur: jalankan schema_v14_finance_pro.sql di Supabase, lalu muat ulang data.')];
+  };
+
   openPanel(o.name,
     el('dl', { class: 'kv' },
       el('dt', {}, 'Jenis'), el('dd', {}, personal ? 'Perorangan' : 'Wedding organizer · /' + o.slug),
@@ -511,6 +540,7 @@ async function openCustomer(o) {
     el('div', { class: 'actions', style: 'margin-top:.8rem' },
       !personal && btn('Ubah paket', () => openPlan(o), 'small'),
       btn('Masuk akun', () => enterAs(o), 'small ghost')),
+    !personal && proBlock(),
     el('h4', {}, personal ? 'Fitur per acara (centang = terbuka)' : 'Acara (' + data.events.length + ')'),
     data.events.length ? el('ul', { class: 'rows' }, data.events.map(eventBlock)) : el('p', { class: 'note' }, 'Belum ada acara.'),
     el('h4', {}, 'Anggota akun (' + data.members.length + ')'),
@@ -793,7 +823,7 @@ PAGES.log = () => {
     const d = l.detail || {};
     if (l.action === 'masuk_akun') return 'Sebagai ' + (d.sebagai || '?');
     if (l.action === 'ubah_paket') return [d.paket, TIERS[d.jenis], d.sampai && 'sampai ' + fmtDate(d.sampai), d.jatah_acara != null && 'jatah ' + d.jatah_acara].filter(Boolean).join(' · ');
-    if (l.action === 'buka_fitur' || l.action === 'tutup_fitur') return d.fitur === 'all' ? 'Semua fitur' : TABS[d.fitur] || d.fitur;
+    if (l.action === 'buka_fitur' || l.action === 'tutup_fitur') return d.fitur === 'all' ? 'Semua fitur' : d.fitur === 'finance_pro' ? 'Enterprise Mode' : TABS[d.fitur] || d.fitur;
     if (l.action === 'admin_tambah' || l.action === 'admin_cabut') return d.email;
     return '';
   };
