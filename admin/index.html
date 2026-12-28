@@ -477,9 +477,9 @@ async function openCustomer(o) {
   const invBlock = ev => {
     if (!inv) return el('p', { class: 'note' }, 'Undangan online belum bisa diatur: jalankan schema_v15_undangan.sql di Supabase.');
     const site = inv.sites[ev.id];
-    if (site) return el('p', { class: 'note' }, 'Undangan online terbuka: /' + site.slug + ' · ' + (site.filled ? 'sudah terbit' : 'belum diisi') + ' · terhapus otomatis ' + fmtDate(site.expires_at));
+    if (site) return el('p', { class: 'note' }, 'Undangan online terbuka: /' + site.slug + ' · ' + (site.filled ? 'sudah terbit' : 'belum diisi') + ' · terhapus otomatis ' + (site.expires_at ? fmtDate(site.expires_at) : '30 hari setelah hari H'));
     const b = btn('Buka undangan online (' + money(inv.price) + ')', async () => {
-      if (!confirm('Buka undangan online untuk ' + ev.couple_name + '?\n\nPastikan pembayaran sudah masuk. Masa 360 hari mulai dihitung sekarang.')) return;
+      if (!confirm('Buka undangan online untuk ' + ev.couple_name + '?\n\nPastikan pembayaran sudah masuk.')) return;
       b.disabled = true;
       const r = await sb.rpc('inv_admin_open', { p_event_id: ev.id });
       b.disabled = false;
