@@ -94,7 +94,12 @@ window.Lukis = (cv, B, berubah) => {
   };
   const kunci = isi => isi.n || isi.ucap || isi.tanya;
   const ambil = async nama => {
-    const i = new Image(); i.src = dasar + nama + '.webp'; await i.decode();
+    // Sinyal HP bisa putus sebentar: unduhan yang gagal dicoba lagi dengan jeda yang makin panjang
+    let i;
+    for (let ke = 0; ; ke++) {
+      i = new Image(); i.src = dasar + nama + '.webp' + (ke ? '?ulang=' + ke : '');
+      try { await i.decode(); break; } catch (e) { if (ke >= 7) throw e; await new Promise(r => setTimeout(r, Math.min(8000, 500 * 2 ** ke))); }
+    }
     // Di HP gambar besar cukup 70%: tetap setajam layarnya, memorinya separuh
     const k = kecil && i.naturalWidth > 1000 && i.naturalWidth < 2400 ? .7 : 1, w = Math.round(i.naturalWidth * k), h = Math.round(i.naturalHeight * k);
     let s = i;
