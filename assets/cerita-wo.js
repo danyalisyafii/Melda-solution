@@ -22,25 +22,25 @@
       const tangga = (...n) => n.flatMap((v, i) => i ? [.79 + (i - 1) * .1, n[i - 1], .84 + (i - 1) * .1, v] : []);
       // Gelembung selalu di atas kepala. Tiap sisi hanya menampilkan satu ucapan pada satu waktu.
       const ucap = (sisi, x, y, R, o, dy = 0) => sisi.forEach((t, i) =>
-        add(`<span class="ucap ${x > 0 ? 'r' : ''}" style="animation-delay:${(i * 12 / sisi.length + (x > 0 ? 1.4 : 0) - 12).toFixed(2)}s">${t}</span>`, { kata: .62, rendah: x > 0 ? -.2 : 0, x, y: y + dy, R, o }));
-      const hidup = (n, t) => `<div class="gemetar" style="animation-duration:${t}s">${img(n)}</div>`;
+        add({ ucap: t, r: x > 0, t: i * 12 / sisi.length + (x > 0 ? 1.4 : 0) - 12 }, { kata: .62, rendah: x > 0 ? -.2 : 0, x, y: y + dy, R, o }));
+      const hidup = (n, t) => img(n, { g: 'gemetar', d: t });
       const mayang = (k, d, cls) => ['belakang', 'tengah', 'depan'].forEach((n, i) =>
-        add(`<div class="goyang ${' bc'[i]}">${img('mayang-' + n)}</div>`, d(i), (k < 0 ? 'balik ' : '') + cls));
+        add(img('mayang-' + n, { g: 'goyang', d: [7, 9, 5.5][i], t: [0, -4, -2][i] }), d(i), (k < 0 ? 'balik ' : '') + cls));
 
       // 1. Kantor, berlapis: kota di luar, kerai, daun jendela, dinding berpintu, cahaya, orang, meja, bahu di latar depan
       const dinding = [0, 4.2, .1, 3.3, .2, 2.5, .25, 2.3, .3, .2], oD = [.02, 0, .08, 1, .287, 1, .297, 0];
       const agak = n => dinding.map((v, i) => i % 2 ? v + n : v);
-      add('<div class="malam-kota"></div>', { w: 3.3, x: -.38, y: .16, R: agak(.52), o: oD });
+      add(img('malam'), { w: 3.3, h: 1.5, x: -.38, y: .16, R: agak(.52), o: oD });
       add(img('kota'), { w: 3.3, x: -.38, y: .04, R: agak(.5), o: oD });
       add(img('kerai'), { w: 2, y: [.09, -.36, .2, -.6], R: agak(.03), o: oD });
       add(img('kantor'), { w: 9.5, x: 1.25, y: F, R: dinding, o: oD });
       add(img('pintu'), { engsel: 1, w: .7, x: G - .35, y: F, R: agak(.01), ry: [.236, 0, .272, 100], o: oD });
-      for (const k of [1, -1]) add(k > 0 ? img('jendela') : `<div class="cermin">${img('jendela')}</div>`, { engsel: k, w: 1, x: -k, y: -.1, R: agak(-.01), o: oD });
+      for (const k of [1, -1]) add(img('jendela', { balik: k < 0 }), { engsel: k, w: 1, x: -k, y: -.1, R: agak(-.01), o: oD });
       const oA = [.03, 0, .085, 1, .245, 1, .255, 0];
-      add(`<div class="kedip">${img('sorot-hangat')}</div>`, { w: 2.35, y: F + .22, R: [0, 2.9, .1, 2.3, .2, 1.6], o: [0, .85, .2, .95, .245, .95, .255, 0] });
+      add(img('sorot-hangat', { g: 'kedip' }), { w: 2.35, y: F + .22, R: [0, 2.9, .1, 2.3, .2, 1.6], o: [0, .85, .2, .95, .245, .95, .255, 0] });
       add(hidup('rapat', 3.4), { w: 2.1, y: F, R: [0, 3.1, .1, 2.15, .2, 1.48], o: oA });
       add(img('meja-rapat'), { w: 1.62, y: F + .03, R: [0, 2.9, .1, 1.98, .2, 1.33], o: oA });
-      add(`<div class="ayun lambat">${img('lampu')}</div>`, { awal: 1, w: .4, y: [0, .02, .1, -.3, .2, -.32], R: [0, 2.8, .1, 2.15, .2, 1.6], o: [.245, 1, .255, 0] });
+      add(img('lampu', { g: 'ayun', d: 11, t: -5 }), { awal: 1, w: .4, y: [0, .02, .1, -.3, .2, -.32], R: [0, 2.8, .1, 2.15, .2, 1.6], o: [.245, 1, .255, 0] });
       const r1 = [.1, 2.05, .2, 1.4], o1 = [.07, 0, .1, 1, .2, 1, .222, 0];
       ucap(['Itu bukan tugasku!', 'Kemarin sudah kubilang!', 'Tunggu, dengar dulu!'], -.66, -.32, r1, o1);
       ucap(['Rundown terakhir yang mana?', 'Siapa yang janji ke vendor?', 'Bukannya sudah diganti?'], .64, -.32, r1, o1);
@@ -51,7 +51,7 @@
       const di = x => [.3, G + x, .3005, x]; // berada di balik pintu sampai kamera masuk
       add(img('arsip'), { w: 4.8, x: di(0), y: F, R: jarak(5.4, 3.5, 2.7), o: oK });
       add(img('sorot-hangat'), { w: 1.75, x: di(-.62), y: F + .15, R: jarak(4.3, 2.35, 1.75), o: oK });
-      add(`<div class="senter">${img('sorot-dingin')}</div>`, { w: 1.95, x: di(.5), y: F + .15, R: jarak(4.3, 2.35, 1.75), o: oK });
+      add(img('sorot-dingin', { g: 'senter' }), { w: 1.95, x: di(.5), y: F + .15, R: jarak(4.3, 2.35, 1.75), o: oK });
       add(hidup('tim-mencari', 3), { w: 1.32, x: di(.42), y: F + .02, R: jarak(4.1, 2.2, 1.55), o: oK });
       add(hidup('klien-bingung', 4.4), { w: .87, x: di(-.62), y: F + .02, R: jarak(4, 2.12, 1.52), o: oK });
       const oU = [.302, 0, .32, 1, .425, 1, .45, 0], rU = [.32, 2.05, .42, 1.45];
@@ -60,26 +60,26 @@
 
       // 3. Turun ke area resepsi: barang kurang
       const oL = [.445, 0, .52, 1], rTim = [.445, 2.7, .54, 2.4, .64, 1.75, .75, 3.2, .85, 3.4, 1.35, 3.25, 1.5, 3.2], oS = [.46, 0, .53, 1, .645, 1, .672, 0], y3 = F + D;
-      add('<div class="lantai"></div>', { lantai: 1, y: y3, o: [.47, 0, .53, .78, .85, .78, 1.35, .6, 1.48, .14] });
+      add(img('lantai'), { lantai: 1, y: y3, o: [.47, 0, .53, .78, .85, .78, 1.35, .6, 1.48, .14] });
       add(img('pelaminan'), { w: 3.5, y: y3, rendah: [1.36, 0, 1.5, 1.35], R: [.445, 5, .54, 4.4, .64, 3.3, .75, 5, .85, 5.2, 1.35, 5, 1.5, 5.2], o: [.445, 0, .52, 1, 1.36, 1, 1.48, .4] });
-      for (const k of [-1, 1]) add(`<div class="ayun ${k > 0 ? 'lambat' : ''}">${img('sorot-hangat')}</div>`, { w: 2.1, x: k * .5, rz: k * 14, y: y3 + .2, R: [.54, 2.7, .64, 2.1], o: oS });
+      for (const k of [-1, 1]) add(img('sorot-hangat', k > 0 ? { g: 'ayun', d: 11, t: -5 } : { g: 'ayun' }), { w: 2.1, x: k * .5, rz: k * 14, y: y3 + .2, R: [.54, 2.7, .64, 2.1], o: oS });
       add(hidup('tim-lapangan', 3.2), { w: 2.05, y: y3 + .02, R: rTim, o: [.445, 0, .52, 1, 1.07, 1, 1.15, 0] });
       const r3 = [.54, 2.3, .64, 1.68], o3 = [.51, 0, .54, 1, .645, 1, .668, 0];
       ucap(['Kursinya kurang 40!', 'Katanya sudah dicek?'], -.64, -.36, r3, o3, D);
       ucap(['Kotak angpao di mana?', 'Daftarnya yang mana?'], .62, -.36, r3, o3, D);
       add(img('meja-tamu'), { w: 2.7, y: y3 + .16, R: [.445, 2.3, .54, 2.1, .64, 1.4, .75, 2.65, .85, 2.8], o: [.445, 0, .52, 1, 1.36, 1, 1.45, 0] }, 'halus');
       // Garis putus-putus berpendar: kursi yang seharusnya ada
-      [[-.42, 0], [-.16, 1.1], [.2, .5], [.46, 1.6]].forEach(([x, d]) => add(`<div class="hilang" style="animation-delay:${-d}s">${img('kursi-hilang')}</div>`, { w: .22, x, y: y3 + .15, R: [.54, 2.08, .64, 1.39], o: [.52, 0, .54, 1, .645, 1, .67, 0] }));
+      [[-.42, 0], [-.16, 1.1], [.2, .5], [.46, 1.6]].forEach(([x, d]) => add(img('kursi-hilang', { g: 'hilang', t: -d }), { w: .22, x, y: y3 + .15, R: [.54, 2.08, .64, 1.39], o: [.52, 0, .54, 1, .645, 1, .67, 0] }));
 
       // 4. Ruangan yang sama, kamera bergeser ke kiri: owner duduk sendirian memandangi timnya
-      add('<div class="tabir"></div>', { w: 8, y: y3, R: 2.4, o: [.655, 0, .74, .78, ...tangga(.78, .54, .36, .22, .11, .04, 0)] });
-      add(`<div class="ayun lambat">${img('sorot-dingin')}</div>`, { kata: .77, w: 1.7, x: -2.15, y: y3 + .14, R: 2.22, o: [.66, 0, .75, .8, .82, .8, .88, 0] });
+      add(img('tabir'), { w: 8, h: 6.4, bawah: 1.7, y: y3, R: 2.4, o: [.655, 0, .74, .78, ...tangga(.78, .54, .36, .22, .11, .04, 0)] });
+      add(img('sorot-dingin', { g: 'ayun', d: 11, t: -5 }), { kata: .77, w: 1.7, x: -2.15, y: y3 + .14, R: 2.22, o: [.66, 0, .75, .8, .82, .8, .88, 0] });
       add(hidup('sendiri', 4), { kata: .77, w: .92, x: -2.15, y: y3 + .03, R: 2.2, o: [.645, 0, .69, 1, .85, 1, .9, 0] });
 
       // 5. Lampu ballroom, dari yang terdekat ke pelaminan sampai yang terdekat ke penonton. Satu gulir, satu lampu.
       [[-1.62, 3.2], [1.62, 3.2], [-1.45, 2.45], [1.45, 2.45], [-1.25, 1.8], [1.25, 1.8]].forEach(([x, R], i) => {
         const t = .85 + i * .1, d = { kata: .6, rendah: [1.36, -1.3, 1.48, -3.4], x, y: y3 - 1.38, w: .78, R };
-        add(`<div class="ayun ${i % 2 ? 'lambat' : ''}">${img('sorot-hangat')}</div>`, { kata: .6, w: 1.9, x: x * .93, y: y3 + .16, R: R + .02, o: [t - .055, 0, t - .01, .85, 1.38, .85, 1.47, 0] });
+        add(img('sorot-hangat', i % 2 ? { g: 'ayun', d: 11, t: -5 } : { g: 'ayun' }), { kata: .6, w: 1.9, x: x * .93, y: y3 + .16, R: R + .02, o: [t - .055, 0, t - .01, .85, 1.38, .85, 1.47, 0] });
         add(img('kristal'), { ...d, o: [.66, 0, .75, 1, 1.4, 1, 1.48, .5] });
         add(img('kristal-nyala'), { ...d, R: R - .005, o: [t - .06, 0, t - .015, 1] });
       });
