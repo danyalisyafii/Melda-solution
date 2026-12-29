@@ -81,7 +81,9 @@ window.Cerita = naskah => {
     }
     tampil.sort((a, b) => b.J - a.J || a.no - b.no); // yang jauh digambar dulu
     for (const b of tampil) {
-      let x = v(b.x, p), y = v(b.y, p); if (W < 700) { x *= b.kata || 1; y += b.rendah ? v(b.rendah, p) : 0; }
+      let x = v(b.x, p), y = v(b.y, p);
+      b.W = b.w * (W < 700 && b.kecil || 1); b.T = W < 700 && b.hHp || b.h; // ukuran khusus HP
+      if (W < 700) { x *= b.kata || 1; y += b.rendah ? v(b.rendah, p) : 0; }
       if (b.daun) { // melekat di sudut layar, lalu terdorong keluar
         const [k, d] = b.daun; L.benda(b, k * W / S / 2, (d ? 1 : -1) * H / S / 2 - turun, 0, 0, t);
       } else L.benda(b, x, y, v(b.ry, p), v(b.rz, p), t);
