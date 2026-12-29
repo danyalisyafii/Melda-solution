@@ -1,0 +1,152 @@
+/* Cerita pembuka: panggung 3D di belakang halaman. Diatur oleh cerita.js; tanpa JavaScript bagian ini tidak tampil. */
+.cerita,.lintasan,.putar{display:none}
+.js .cerita{display:block;position:fixed;top:0;left:0;width:100%;height:100vh;z-index:0;overflow:hidden;background:#07101e;color:#fff;contain:strict}
+.js .lintasan{display:block;height:var(--panjang,640vh);padding:0;pointer-events:none}
+.js .putar{display:block;height:200vh;pointer-events:none}
+.js main,.js footer.site{position:relative;z-index:1;pointer-events:none}
+.js main>section:not(.lintasan),.js footer.site{pointer-events:auto}
+.js main>section:not([class]),.js #cara-kerja{background:var(--paper)}
+.js main>section[id]{scroll-margin-top:3.5rem}
+.cerita.tidur{visibility:hidden;content-visibility:hidden}
+.cerita.tidur *{animation-play-state:paused!important}
+
+.langit,.langit i,.kabut,.tepi,.butir,.cerita canvas{position:absolute;inset:0}
+.langit i{opacity:0;will-change:opacity}
+.langit .malam{background:radial-gradient(60% 55% at 50% 58%,#36527a 0,#1a2f52 38%,#0a1628 78%);opacity:1}
+/* Ruangan yang ikut terang setiap kali lampu ballroom menyala */
+.langit .cahaya{background:radial-gradient(75% 72% at 50% 62%,#ffe6b0 0,#f0b063 30%,rgba(196,104,66,.8) 62%,rgba(110,44,48,.55) 100%)}
+.langit .bingung{background:radial-gradient(60% 55% at 50% 58%,#39457e 0,#1d2450 45%,#090c1e 86%)}
+.langit .resepsi{background:radial-gradient(56% 52% at 50% 58%,#a04a3f 0,#5a2234 42%,#18081a 86%)}
+.langit .biru{background:radial-gradient(50% 55% at 50% 55%,#5c86bd 0,#294a7d 42%,#0b1a36 100%)}
+.langit .fajar{background:radial-gradient(60% 62% at 50% 66%,#fffdf4 0,#ffeec2 30%,#f3cf8b 62%,#d9a765 100%)}
+.sinar{position:absolute;left:50%;top:62%;width:220vmax;height:220vmax;margin:-110vmax;opacity:0;will-change:transform,opacity;
+  background:conic-gradient(transparent,rgba(255,255,255,.3) 14deg,transparent 34deg 50deg,rgba(255,255,255,.2) 66deg,transparent 84deg 100deg,rgba(255,255,255,.32) 122deg,transparent 146deg 170deg,rgba(255,255,255,.22) 188deg,transparent 208deg 228deg,rgba(255,255,255,.3) 246deg,transparent 270deg 288deg,rgba(255,255,255,.2) 304deg,transparent 322deg 330deg,rgba(255,255,255,.18) 344deg,transparent);
+  -webkit-mask:radial-gradient(closest-side,#000 4%,transparent 62%);mask:radial-gradient(closest-side,#000 4%,transparent 62%)}
+
+.dunia,.benda{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
+.benda{will-change:transform,opacity;transform-origin:0 0}
+.lantai{position:absolute;left:calc(var(--s)*-5);top:calc(var(--s)*-5);width:calc(var(--s)*10);height:calc(var(--s)*10);border-radius:50%;background:radial-gradient(closest-side,rgba(8,5,16,.85) 0,rgba(8,5,16,.75) 45%,transparent)}
+.benda img{position:absolute;left:0;bottom:0;width:100%;height:auto;max-width:none;user-select:none;-webkit-user-drag:none}
+.benda.halus img{filter:blur(.7px)}
+.benda.remang img{filter:blur(1.2px) brightness(.5) saturate(.8)}
+.benda.balik img,.cermin img{transform:scaleX(-1)}
+.cermin{position:absolute;left:0;bottom:0;width:100%}
+.goyang{position:absolute;left:0;bottom:0;width:100%;transform-origin:50% 100%;animation:goyang 7s ease-in-out infinite alternate}
+.goyang.b{animation-duration:9s;animation-delay:-4s}
+.goyang.c{animation-duration:5.5s;animation-delay:-2s}
+@keyframes goyang{from{transform:rotate(-1.3deg)}to{transform:rotate(1.3deg)}}
+.gemetar,.ayun,.senter,.kedip,.hilang{position:absolute;left:0;bottom:0;width:100%}
+.gemetar{transform-origin:50% 100%;animation:gemetar 3.4s ease-in-out infinite alternate}
+@keyframes gemetar{from{transform:rotate(-.35deg) scaleY(1)}to{transform:rotate(.35deg) scaleY(1.008)}}
+/* Tinggi pembungkus mengikuti gambar, jadi titik putarnya ada di sumber cahaya */
+.benda .ayun img,.benda .senter img,.benda .kedip img{position:static;display:block}
+.ayun{transform-origin:50% 0;animation:ayun 8s ease-in-out infinite alternate}
+.ayun.lambat{animation-duration:11s;animation-delay:-5s}
+@keyframes ayun{from{transform:rotate(-2.6deg)}to{transform:rotate(2.6deg)}}
+.senter{transform-origin:50% 0;animation:senter 9s ease-in-out infinite alternate}
+@keyframes senter{0%{transform:rotate(-13deg)}35%{transform:rotate(7deg)}60%{transform:rotate(-4deg)}100%{transform:rotate(14deg)}}
+.kedip{animation:kedip 6s ease-in-out infinite}
+@keyframes kedip{0%,100%{opacity:1}42%{opacity:.86}50%{opacity:.98}64%{opacity:.8}}
+.hilang{animation:hilang 3.2s ease-in-out infinite}
+@keyframes hilang{0%,100%{opacity:.15}50%{opacity:.95}}
+
+.ucap{position:absolute;left:0;bottom:0;white-space:nowrap;font:600 calc(var(--s)*.034)/1.2 var(--sans);padding:.65em 1.05em;border-radius:1.5em 1.5em 1.5em .5em;background:#fff1dc;color:#3a1c1c;box-shadow:0 .5em 1.8em rgba(20,5,12,.4);transform-origin:12% 100%;animation:letup 12s cubic-bezier(.3,.7,.3,1) infinite both}
+.ucap.r{border-radius:1.5em 1.5em .5em 1.5em;transform-origin:88% 100%}
+@keyframes letup{0%{opacity:0;transform:translate(-50%,40%) scale(.8)}3%{opacity:1;transform:translate(-50%,0) scale(1)}19%{opacity:1;transform:translate(-50%,-4%)}23%,100%{opacity:0;transform:translate(-50%,-45%) scale(.96)}}
+.tanya{position:absolute;left:0;bottom:0;transform:translate(-50%,0);white-space:nowrap;font:italic 500 calc(var(--s)*.075)/1 var(--serif);color:#d5e5ff;text-shadow:0 0 .6em rgba(8,20,44,.9)}
+
+.tirai{position:absolute;inset:0;background:#07101e;pointer-events:none;transition:opacity 1.4s ease}
+.siap .tirai{opacity:0}
+.kabut{pointer-events:none}
+.kabut b{position:absolute;left:-30%;width:160%;height:46%;bottom:-14%;background:radial-gradient(50% 50% at 30% 60%,rgba(255,255,255,.2),transparent 70%),radial-gradient(40% 46% at 72% 55%,rgba(255,255,255,.15),transparent 70%);animation:hanyut 26s ease-in-out infinite alternate}
+.kabut b+b{bottom:2%;animation-duration:38s;animation-direction:alternate-reverse;opacity:.6}
+@keyframes hanyut{from{transform:translateX(-14%)}to{transform:translateX(14%)}}
+.tepi{pointer-events:none;background:radial-gradient(75% 75% at 50% 52%,transparent 55%,rgba(4,8,18,.62) 100%);will-change:opacity}
+.butir{pointer-events:none;opacity:.1;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+.cerita canvas{width:100%;height:100%;pointer-events:none}
+
+.teks{position:absolute;left:50%;top:clamp(5.2rem,12vh,8rem);width:min(780px,100% - 40px);transform:translate3d(-50%,0,0);text-align:center;visibility:hidden;opacity:0;will-change:transform,opacity}
+.teks h2{color:inherit;font-size:clamp(1.9rem,4.3vw,3.5rem);text-wrap:balance}
+.teks p{margin:.9rem auto 0;max-width:54ch;font-size:clamp(.95rem,1.25vw,1.08rem);text-wrap:pretty}
+.teks .script{color:var(--gold-soft);font-size:clamp(1.7rem,2.6vw,2.2rem)}
+.teks.gelap::before{content:"";position:absolute;inset:-35% -18%;z-index:-1;background:radial-gradient(50% 50% at 50% 50%,rgba(9,8,20,.72),rgba(9,8,20,.42) 55%,transparent)}
+.teks.terang{color:var(--navy)}
+.teks.terang .script{color:#5e4416}
+.teks.terang .btn-line{background:rgba(255,250,238,.8)}
+.teks .besar{margin-top:0;font-size:clamp(1.1rem,1.75vw,1.45rem);line-height:1.5;max-width:44ch}
+.teks .cta{justify-content:center;margin-top:1.4rem}
+.isyarat{position:absolute;left:0;right:0;bottom:calc(100vh - 100svh + 1.6rem);display:flex;flex-direction:column;align-items:center;gap:.5rem;font-size:.85rem;font-weight:600;will-change:opacity}
+.isyarat span{padding:.55rem 1rem;border-radius:999px;background:rgba(9,18,36,.72)}
+.isyarat i{width:1.5px;height:38px;background:linear-gradient(var(--gold-soft),transparent);transform-origin:top;animation:turun 2.2s ease-in-out infinite}
+@keyframes turun{0%{transform:scaleY(0)}60%,100%{transform:scaleY(1);opacity:0}}
+.pilih{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;margin-top:1.5rem}
+.pilih .btn{padding:.95rem 1.5rem;box-shadow:0 10px 30px rgba(4,8,18,.45)}
+.btn.emas{background:var(--gold-soft);color:var(--navy-deep)}
+.malam-kota{position:absolute;left:0;bottom:0;width:100%;height:calc(var(--s)*1.5);background:linear-gradient(#16264a,#2c4470)}
+/* Selubung gelap di antara owner dan ruangan; menipis setiap kali satu lampu menyala */
+.tabir{position:absolute;left:0;bottom:calc(var(--s)*-1.7);width:100%;height:calc(var(--s)*6.4);background:#070a1a}
+.solusi h2{font-size:clamp(2.2rem,5vw,4rem);color:#fffaf0;text-shadow:0 2px 22px rgba(60,18,14,.6)}
+.solusi p.besar{max-width:34ch}
+.solusi p{text-shadow:0 1px 14px rgba(50,14,12,.85)}
+.lewati{position:absolute;right:20px;bottom:calc(100vh - 100svh + 1.3rem);padding:.6rem 1rem;border-radius:999px;font-size:.85rem;font-weight:600;text-decoration:none;background:rgba(9,18,36,.6);color:#fff;z-index:2}
+.lewati:hover{background:var(--navy)}
+
+/* Bilah atas dan menu */
+.nav{position:fixed;padding:.6rem 0;background:none;transition:background-color .35s,box-shadow .35s;z-index:10}
+.nav .wrap{width:min(1360px,100% - 32px)}
+.nav.padat{background:var(--paper);box-shadow:0 1px 0 rgba(18,35,63,.1)}
+.nav .brand{color:#fff;transition:color .35s}
+.nav .brand small{color:var(--gold-soft)}
+.nav.padat .brand,.nav.cerah .brand{color:var(--navy)}
+.nav.padat .brand small,.nav.cerah .brand small{color:#80602a}
+.nav .mono{background:none;mix-blend-mode:normal;height:44px;padding:5px;border-radius:10px;background:var(--paper)}
+.tombol-menu{display:inline-flex;align-items:center;gap:.7rem;min-height:44px;padding:0 1.15rem;border:0;border-radius:999px;background:var(--navy);color:#fff;font:600 .92rem var(--sans);cursor:pointer;transition:background-color .2s}
+.tombol-menu:hover{background:#1d3763}
+.tombol-menu i{position:relative;width:18px;height:10px}
+.tombol-menu i::before,.tombol-menu i::after{content:"";position:absolute;left:0;width:100%;height:2px;border-radius:2px;background:var(--gold-soft);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.tombol-menu i::before{top:0}.tombol-menu i::after{bottom:0}
+.tombol-menu.tutup i::before{transform:translateY(4px) rotate(45deg)}
+.tombol-menu.tutup i::after{transform:translateY(-4px) rotate(-45deg)}
+.laci{position:fixed;inset:0 0 0 auto;width:min(440px,100%);height:100%;max-width:none;max-height:none;margin:0;border:0;padding:.6rem 16px 2rem;background:var(--paper);color:var(--navy);overflow-y:auto;transform:translateX(100%);transition:transform .5s cubic-bezier(.2,.8,.2,1),overlay .5s allow-discrete,display .5s allow-discrete}
+.laci[open]{transform:none}
+@starting-style{.laci[open]{transform:translateX(100%)}}
+.laci::backdrop{background:rgba(7,16,30,.62)}
+.laci .atas{display:flex;justify-content:flex-end}
+.laci ul{list-style:none;padding:1.4rem 1rem 0;margin:0}
+.laci li a{display:block;padding:.75rem 0;border-bottom:1px solid #e3ddd0;font:600 1.85rem/1.15 var(--serif);text-decoration:none}
+.laci li a:hover{color:#80602a}
+.laci .aksi{display:flex;flex-wrap:wrap;gap:.7rem;padding:1.8rem 1rem 0}
+
+@media (max-width:640px){
+  .nav .brand{font-size:1.1rem}
+  .teks{top:5.4rem}
+  .solusi{top:min(50vh + 44vw,100svh - 11.8rem)}
+  .pilih{flex-direction:column;align-items:center}
+  .lewati{right:16px;bottom:calc(100vh - 100svh + 1rem)}
+  .isyarat{align-items:flex-start;left:16px}
+  .isyarat i{margin-left:1.4rem}
+  .ucap{font-size:calc(var(--s)*.058)}
+  .tanya{font-size:calc(var(--s)*.08)}
+}
+/* HP mendatar: tulisan dipadatkan di atas supaya adegannya tetap terlihat */
+@media (max-height:480px) and (min-width:560px){
+  .teks{top:3.7rem;width:min(780px,100% - 200px)}
+  .teks h2,.solusi h2{font-size:1.6rem}
+  .teks .script{font-size:1.4rem;margin-bottom:.1rem}
+  .teks p,.teks .besar,.solusi p.besar{max-width:none;margin-top:.2rem!important;font-size:.92rem;line-height:1.4}
+  .teks .cta{margin-top:.6rem}
+  .teks .btn{padding:.6rem 1.2rem;font-size:.88rem}
+  .isyarat i,.teks.terang .script{display:none}
+}
+/* HP pendek: dua tombol penutup sejajar supaya tidak menutupi orangnya */
+@media (max-width:640px) and (max-height:720px){
+  .teks.terang .cta{flex-wrap:nowrap;gap:.5rem}
+  .teks.terang .btn{padding:.75rem 1rem;font-size:.86rem;white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){
+  .js .lintasan{height:480vh}
+  .js .putar{height:100vh}
+  .cerita *{animation:none!important}
+  .ucap{transform:translate(-50%,0)}
+  .laci{transition:none}
+}
