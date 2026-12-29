@@ -1,4 +1,4 @@
-/* Mesin panggung parallax 3D, dipakai cerita-perorangan.js dan cerita-wo.js. Kamera berdiri di tengah dunia, adegan disusun melingkar.
+/* Mesin panggung parallax 3D, dipakai cerita-perorangan.js, cerita-wo.js, dan cerita-jalan.js. Kamera berdiri di tengah dunia, adegan disusun melingkar.
    Seluruh adegan digambar chip grafis (WebGL) di satu kanvas, jadi memori HP tidak habis oleh ratusan lapisan.
    Satuan jarak = S. Benda berjarak R tampil sebesar 1/R. Waktu cerita p berjalan 0..1 mengikuti gulir. */
 window.Cerita = naskah => {
@@ -22,10 +22,10 @@ window.Cerita = naskah => {
   // img(nama, gerak): gerak = { g: jenis, d: lama satu ayunan (detik), t: geseran waktu, balik: cermin }
   const img = (n, gerak = {}) => ({ n, ...gerak });
   const B = [];
-  const add = (isi, d, cls = '') => B.push({ a: 0, x: 0, y: F, R: 2, ry: 0, rz: 0, o: 1, w: 0, no: B.length, isi, balik: cls.includes('balik') !== !!isi.balik, buram: cls.includes('remang') ? 1.2 : cls.includes('halus') ? .6 : 0, redup: cls.includes('remang') ? .5 : 1, ...d });
+  const add = (isi, d, cls = '') => B.push({ a: 0, x: 0, y: F, R: 2, ry: 0, rz: 0, o: 1, w: 0, no: B.length, isi, balik: cls.includes('balik') !== !!isi.balik, buram: cls.includes('remang') ? 1.2 : cls.includes('halus') ? .6 : 0, redup0: cls.includes('remang') ? .5 : 1, ...d });
   // Lantai gelap membentang di bawah semua adegan
   add(img('lantai'), { lantai: 1, o: naskah.lantai });
-  naskah.adegan({ add, img, F });
+  naskah.adegan({ add, img, F, kf });
 
   const teks = [...el.querySelectorAll('.teks')].map(e => ({ e, k: e.dataset.p.split(',').map(Number) }));
   const isyarat = el.querySelector('.isyarat'), lewati = el.querySelector('.lewati');
@@ -64,25 +64,30 @@ window.Cerita = naskah => {
   let mx = 0, my = 0, tx = 0, ty = 0;
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; } }, { passive: true });
 
-  const v = (q, p) => Array.isArray(q) ? kf(p, q) : q;
+  const v = (q, p) => Array.isArray(q) ? kf(p, q) : typeof q === 'function' ? q(p, W < 700, waktu) : q;
+  let waktu = 0;
   const gambar = (p, t, dt, laju) => {
-    const th = kf(p, naskah.putar), miring = kf(p, naskah.miring), tinggi = naskah.tinggi ? kf(p, naskah.tinggi) : 0; // tinggi kamera, positif = naik
-    const geser = naskah.geser ? kf(p, W < 700 && naskah.geserHp || naskah.geser) : 0; // geser kamera, negatif = ke kiri
-    const nx = mx + Math.sin(t * .31) * .09, ny = my + Math.sin(t * .23 + 1) * .1; // kamera tidak pernah benar-benar diam
+    waktu = t;
+    const th = v(naskah.putar, p), miring = v(naskah.miring, p), tunduk = naskah.tunduk ? v(naskah.tunduk, p) : 0, tinggi = naskah.tinggi ? v(naskah.tinggi, p) : 0; // tinggi kamera, positif = naik
+    const geser = naskah.geser ? v(W < 700 && naskah.geserHp || naskah.geser, p) : 0; // geser kamera, negatif = ke kiri
+    const goyah = 1 - (naskah.tegun ? naskah.tegun(p) : 0); // tegun: kamera makin mantap saat mendekati satu benda kecil
+    const nx = (mx + Math.sin(t * .31) * .09) * goyah, ny = (my + Math.sin(t * .23 + 1) * .1) * goyah; // kamera tidak pernah benar-benar diam
     L.mulai(W, H, S);
     for (const n in naskah.langit) L.langit(n, kf(p, naskah.langit[n]));
     L.sinar(kf(p, naskah.sinar), (p * 50 + t * .5) / 57.3);
-    L.kamera(turun, miring, -ny * 2.6, th + nx * 5, -nx * .1 * Math.cos(th / 57.3) - geser, tinggi);
+    L.kamera(turun * goyah, miring, -ny * 2.6 - tunduk, th + nx * 5, -nx * (naskah.napas || .1) * Math.cos(th / 57.3) - geser, tinggi + (naskah.napas ? ny * naskah.napas * .5 : 0));
+    const maju = naskah.maju ? v(naskah.maju, p) : 0, cahaya = naskah.cahaya ? kf(p, naskah.cahaya) : 1; // kamera mendekat: benda dekat membesar lebih cepat daripada yang jauh
     const tampil = [];
     for (const b of B) {
       const o = v(b.o, p); if (o <= .004) continue;
       if (!b.lantai && Math.abs(((b.a - th) % 360 + 540) % 360 - 180) >= 100) continue;
-      b.O = o; b.J = b.lantai ? 99 : v(b.R, p) * (W < 700 && !b.dekat ? naskah.jauh : 1); tampil.push(b);
+      b.O = o; b.redup = b.redup0 * (b.terang ? 1 : cahaya); b.J = b.lantai ? 99 : v(b.R, p) * (W < 700 && !b.dekat ? naskah.jauh : 1) - (b.lensa ? 0 : maju); if (b.jendela) b.V = b.jendela(t); if (b.skalaHp) { b.skala0 ??= b.skala; b.skala = W < 700 ? b.skalaHp : b.skala0; } tampil.push(b);
     }
     tampil.sort((a, b) => b.J - a.J || a.no - b.no); // yang jauh digambar dulu
     for (const b of tampil) {
       let x = v(b.x, p), y = v(b.y, p);
       b.W = b.w * (W < 700 && b.kecil || 1); b.T = W < 700 && b.hHp || b.h; // ukuran khusus HP
+      if (b.roda) b.P = v(b.roda, p);
       if (W < 700) { x *= b.kata || 1; y += b.rendah ? v(b.rendah, p) : 0; }
       if (b.daun) { // melekat di sudut layar, lalu terdorong keluar
         const [k, d] = b.daun; L.benda(b, k * W / S / 2, (d ? 1 : -1) * H / S / 2 - turun, 0, 0, t);
@@ -93,7 +98,7 @@ window.Cerita = naskah => {
     L.selesai(kf(p, naskah.tepi));
     if (!L.ada) el.style.background = p > naskah.cerah - .02 ? '#f3cf8b' : '#0a1628';
     isyarat.style.opacity = kf(p, [.01, 1, .05, 0]);
-    lewati.style.opacity = kf(p, [naskah.cerah - .03, 1, naskah.cerah, 0]); lewati.style.visibility = p > naskah.cerah ? 'hidden' : 'visible';
+    const tutup = naskah.tutup ?? naskah.cerah; lewati.style.opacity = kf(p, [tutup - .03, 1, tutup, 0]); lewati.style.visibility = p > tutup ? 'hidden' : 'visible';
     // Teks penutup ikut naik dan memudar saat halaman mulai digulir
     const lepas = scrollY > tEnd && scrollY < loopTop - H ? clamp((scrollY - tEnd) / (H * .55)) : 0;
     for (const { e, k: [a, b, c, d] } of teks) {
@@ -245,7 +250,7 @@ window.Cerita = naskah => {
     if (still.matches && cam === dulu && gambar.siap) return;
     gambar.siap = true;
     mx += (tx - mx) * (1 - Math.exp(-dt * 3)); my += (ty - my) * (1 - Math.exp(-dt * 3));
-    nav.classList.toggle('cerah', cam > naskah.cerah);
+    nav.classList.toggle('cerah', cam > naskah.cerah && !(naskah.senja && cam > naskah.senja[0] && cam < naskah.senja[1]));
     gambar(cam, still.matches ? 0 : ms / 1000, dt, clamp(cam - dulu, -.02, .02));
     // HP yang kewalahan: ketajaman kanvas diturunkan bertahap, gerakan tetap mulus
     if (jeda < 100 && el.classList.contains('lengkap')) { lambat += (jeda - lambat) * .05; if (++hitung > 50 && lambat > 21 && dpr > (W < 700 ? 1.5 : .8)) { hemat *= .8; hitung = 0; lambat = 16; ukur(); } }
