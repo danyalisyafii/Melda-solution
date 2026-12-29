@@ -1,9 +1,9 @@
 /* Mesin panggung parallax 3D, dipakai cerita-perorangan.js dan cerita-wo.js. Kamera berdiri di tengah dunia, adegan disusun melingkar.
+   Seluruh adegan digambar chip grafis (WebGL) di satu kanvas, jadi memori HP tidak habis oleh ratusan lapisan.
    Satuan jarak = S. Benda berjarak R tampil sebesar 1/R. Waktu cerita p berjalan 0..1 mengikuti gulir. */
-const akar = document.currentScript.src.replace(/cerita\.js.*$/, '');
 window.Cerita = naskah => {
   const el = document.querySelector('.cerita'), track = document.querySelector('.lintasan'), loop = document.querySelector('.putar');
-  const nav = document.querySelector('.nav'), dunia = el.querySelector('.dunia'), cv = el.querySelector('canvas'), cx = cv.getContext('2d');
+  const nav = document.querySelector('.nav'), cv = el.querySelector('canvas');
   const still = matchMedia('(prefers-reduced-motion:reduce)');
   const T = naskah.tamat || 1; // waktu cerita di akhir lintasan
   const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
@@ -19,27 +19,23 @@ window.Cerita = naskah => {
   // ---- Daftar benda: a = arah (derajat), x/y/R = posisi, w = lebar, o = opasitas; tiap nilai boleh daftar waktu.
   // engsel: 1 = berputar di sisi kiri, -1 = di sisi kanan (daun jendela)
   const F = .5; // tinggi lantai
-  const img = (n, c = '') => `<img class="${c}" src="${akar}cerita/${n}.webp" alt="" decoding="sync">`;
+  // img(nama, gerak): gerak = { g: jenis, d: lama satu ayunan (detik), t: geseran waktu, balik: cermin }
+  const img = (n, gerak = {}) => ({ n, ...gerak });
   const B = [];
-  const add = (html, d, cls = '') => {
-    const e = document.createElement('div'); e.className = 'benda ' + cls; e.innerHTML = html;
-    e.style.width = `calc(var(--s)*${d.w || 0})`; dunia.append(e);
-    B.push({ e, a: 0, x: 0, y: F, R: 2, ry: 0, rz: 0, o: 1, ...d });
-  };
+  const add = (isi, d, cls = '') => B.push({ a: 0, x: 0, y: F, R: 2, ry: 0, rz: 0, o: 1, w: 0, no: B.length, isi, balik: cls.includes('balik') !== !!isi.balik, buram: cls.includes('remang') ? 1.2 : cls.includes('halus') ? .6 : 0, redup: cls.includes('remang') ? .5 : 1, ...d });
   // Lantai gelap membentang di bawah semua adegan
-  add('<div class="lantai"></div>', { lantai: 1, o: naskah.lantai });
+  add(img('lantai'), { lantai: 1, o: naskah.lantai });
   naskah.adegan({ add, img, F });
 
   const teks = [...el.querySelectorAll('.teks')].map(e => ({ e, k: e.dataset.p.split(',').map(Number) }));
-  const lang = Object.entries(naskah.langit).map(([n, k]) => [el.querySelector('.' + n), k]);
-  const sinar = el.querySelector('.sinar'), tepi = el.querySelector('.tepi'), isyarat = el.querySelector('.isyarat'), lewati = el.querySelector('.lewati'), kabut = el.querySelector('.kabut');
+  const isyarat = el.querySelector('.isyarat'), lewati = el.querySelector('.lewati');
+  const L = Lukis(cv, B, () => { gambar.siap = false; });
 
-  let W, H, S, turun, dpr, tEnd, loopTop, isiTop;
+  let hemat = 1, W, H, S, turun, dpr, tEnd, loopTop, isiTop;
   const ukur = () => {
     const p = tEnd && scrollY <= tEnd ? scrollY / tEnd : -1;
     W = el.clientWidth; H = el.clientHeight; S = Math.min(H, W); turun = .07 + Math.max(0, H / S - 1) * .1;
-    el.style.setProperty('--s', S + 'px'); el.style.perspective = S + 'px';
-    dpr = Math.min(devicePixelRatio || 1, 1.5); cv.width = W * dpr; cv.height = H * dpr;
+    dpr = Math.min(devicePixelRatio || 1, W < 700 ? 2 : 1.5) * hemat; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     tEnd = track.offsetHeight - H; loopTop = loop.offsetTop; isiTop = track.nextElementSibling.offsetTop; // awal isi halaman, setelah jeda peralihan
     if (naskah.langkah && p > 0) scrollTo({ top: p * tEnd, behavior: 'instant' });
   };
@@ -47,15 +43,7 @@ window.Cerita = naskah => {
   // ---- Partikel: melati, mawar, kertas, debu emas, dalam ruang 3D yang ikut berputar
   const N = innerWidth < 700 ? 70 : 150, D = [];
   for (let i = 0; i < N; i++) D.push({ x: Math.random(), y: Math.random(), z: Math.random(), r: Math.random() * 6.3, v: .4 + Math.random(), t: i % 5 });
-  const debu = document.createElement('canvas'); debu.width = debu.height = 32;
-  { const g = debu.getContext('2d'), q = g.createRadialGradient(16, 16, 0, 16, 16, 16); q.addColorStop(0, 'rgba(255,240,190,1)'); q.addColorStop(.25, 'rgba(255,205,110,.75)'); q.addColorStop(1, 'rgba(255,180,70,0)'); g.fillStyle = q; g.fillRect(0, 0, 32, 32); }
-  // Gambar partikel dibuat sekali dengan tepi lembut
-  const lembut = (warna, bentuk) => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.filter = 'blur(2.5px)'; g.fillStyle = warna; g.beginPath(); bentuk(g); g.fill(); return c; };
-  const kelopak = g => { g.moveTo(32, 8); g.bezierCurveTo(54, 18, 50, 44, 32, 56); g.bezierCurveTo(14, 44, 10, 18, 32, 8); };
-  const lembar = g => { g.moveTo(20, 12); g.quadraticCurveTo(32, 8, 46, 13); g.quadraticCurveTo(50, 32, 45, 52); g.quadraticCurveTo(32, 48, 19, 53); g.quadraticCurveTo(14, 32, 20, 12); };
-  const rupa = [lembut('#fff8ea', kelopak), lembut('#d0746a', kelopak), lembut('#f4e7d2', lembar), lembut('#cbb6a4', lembar)];
   const partikel = (p, th, t, dt, laju) => {
-    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
     const kertas = kf(p, naskah.kertas), span = Math.max(W, H) * 1.5;
     for (const q of D) {
       q.y += dt * .035 * q.v * (q.t > 2 ? -.6 : 1); q.z -= dt * .012 * q.v + laju * .9;
@@ -65,48 +53,43 @@ window.Cerita = naskah => {
       const x = W / 2 + (u - .5) * span / d, y = H / 2 + (q.y - .5) * span * .85 / d;
       if (x < -40 || x > W + 40 || y < -40 || y > H + 40) continue;
       const a = clamp(q.z * 7) * clamp((1 - q.z) * 5), s = S * .0105 / d;
-      if (q.t > 2) { const g = s * (2 + Math.sin(t * 2 * q.v + q.r)); cx.globalAlpha = a * (.55 + .45 * Math.sin(t * 1.7 * q.v + q.r)); cx.drawImage(debu, x - g, y - g, g * 2, g * 2); continue; }
+      if (q.t > 2) { const g = s * (2 + Math.sin(t * 2 * q.v + q.r)); L.butir(4, x, y, g, 0, 0, g, a * (.55 + .45 * Math.sin(t * 1.7 * q.v + q.r))); continue; }
       const c = Math.cos(q.r + t * .5 * q.v), n = Math.sin(q.r + t * .5 * q.v), f = Math.sin(t * 1.3 * q.v + q.r * 3);
-      cx.setTransform(dpr * c, dpr * n, -n * f * dpr, c * f * dpr, x * dpr, y * dpr);
       const kr = q.t === 1 ? kertas : 0;
       const g = s * (kr > .5 ? 3.4 : 2.3);
-      cx.globalAlpha = a * .78;
-      cx.drawImage(rupa[kr > .5 ? (f > 0 ? 2 : 3) : (q.t === 2 ? 1 : 0)], -g, -g, g * 2, g * 2);
+      L.butir(kr > .5 ? (f > 0 ? 2 : 3) : (q.t === 2 ? 1 : 0), x, y, c * g, n * g, -n * f * g, c * f * g, a * .78);
     }
-    cx.globalAlpha = 1;
   };
 
   let mx = 0, my = 0, tx = 0, ty = 0;
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; } }, { passive: true });
 
   const v = (q, p) => Array.isArray(q) ? kf(p, q) : q;
-  const gambar = (p, t) => {
+  const gambar = (p, t, dt, laju) => {
     const th = kf(p, naskah.putar), miring = kf(p, naskah.miring), tinggi = naskah.tinggi ? kf(p, naskah.tinggi) : 0; // tinggi kamera, positif = naik
     const geser = naskah.geser ? kf(p, W < 700 && naskah.geserHp || naskah.geser) : 0; // geser kamera, negatif = ke kiri
     const nx = mx + Math.sin(t * .31) * .09, ny = my + Math.sin(t * .23 + 1) * .1; // kamera tidak pernah benar-benar diam
-    dunia.style.transform = `translate3d(0,${S * turun}px,${S}px) rotateZ(${miring}deg) rotateX(${-ny * 2.6}deg) rotateY(${th + nx * 5}deg) translate3d(${-nx * S * .1 * Math.cos(th / 57.3) - geser * S}px,${tinggi * S}px,0)`;
+    L.mulai(W, H, S);
+    for (const n in naskah.langit) L.langit(n, kf(p, naskah.langit[n]));
+    L.sinar(kf(p, naskah.sinar), (p * 50 + t * .5) / 57.3);
+    L.kamera(turun, miring, -ny * 2.6, th + nx * 5, -nx * .1 * Math.cos(th / 57.3) - geser, tinggi);
+    const tampil = [];
     for (const b of B) {
-      const o = v(b.o, p), beda = Math.abs(((b.a - th) % 360 + 540) % 360 - 180);
-      const tampak = o > .004 && (b.lantai || beda < 100) || v(b.o, p + .06) > 0 || v(b.o, p - .06) > 0; // disiapkan sedikit lebih awal supaya tidak muncul mendadak
-      if (tampak !== b.on) { b.on = tampak; b.siaga = false; b.e.style.visibility = tampak ? 'visible' : 'hidden'; }
-      if (!tampak) continue;
-      // Yang baru disiapkan (masih transparan) cukup ditempatkan sekali, tidak ikut digerakkan
-      if (o <= .004) { if (b.siaga) continue; b.siaga = true; } else b.siaga = false;
-      const R = v(b.R, p) * (W < 700 && !b.dekat ? naskah.jauh : 1); let x = v(b.x, p), y = v(b.y, p), rz = v(b.rz, p); if (W < 700) { x *= b.kata || 1; y += b.rendah ? v(b.rendah, p) : 0; }
-      if (b.daun) { // melekat di sudut layar, lalu terdorong keluar
-        const [k, d] = b.daun, hx = W / S / 2, hy = H / S / 2;
-        b.e.style.opacity = o;
-        b.e.style.transform = `translate3d(${k * hx * S}px,${((d ? hy : -hy) - turun) * S}px,${-R * S}px) scale(${-k * (d ? .62 : .8)},${d ? -.62 : .8}) translateY(${.89 * S}px)`;
-        continue;
-      }
-      b.e.style.opacity = o;
-      if (b.lantai) { b.e.style.transform = `translate3d(0,${b.y * S}px,0) rotateX(90deg)`; continue; }
-      b.e.style.transform = `rotateY(${-b.a}deg) translate3d(${x * S}px,${y * S}px,${-R * S}px) rotateY(${v(b.ry, p)}deg) rotateZ(${rz}deg) translateX(${b.engsel ? (b.engsel > 0 ? 0 : -100) : -50}%)`;
+      const o = v(b.o, p); if (o <= .004) continue;
+      if (!b.lantai && Math.abs(((b.a - th) % 360 + 540) % 360 - 180) >= 100) continue;
+      b.O = o; b.J = b.lantai ? 99 : v(b.R, p) * (W < 700 && !b.dekat ? naskah.jauh : 1); tampil.push(b);
     }
-    for (const [e, k] of lang) e.style.opacity = kf(p, k);
-    sinar.style.opacity = kf(p, naskah.sinar);
-    sinar.style.transform = `rotate(${p * 50 + t * .5}deg)`;
-    tepi.style.opacity = kf(p, naskah.tepi); kabut.style.opacity = kf(p, naskah.kabut);
+    tampil.sort((a, b) => b.J - a.J || a.no - b.no); // yang jauh digambar dulu
+    for (const b of tampil) {
+      let x = v(b.x, p), y = v(b.y, p); if (W < 700) { x *= b.kata || 1; y += b.rendah ? v(b.rendah, p) : 0; }
+      if (b.daun) { // melekat di sudut layar, lalu terdorong keluar
+        const [k, d] = b.daun; L.benda(b, k * W / S / 2, (d ? 1 : -1) * H / S / 2 - turun, 0, 0, t);
+      } else L.benda(b, x, y, v(b.ry, p), v(b.rz, p), t);
+    }
+    L.kabut(kf(p, naskah.kabut), t);
+    if (!still.matches) partikel(p, th, t, dt, laju);
+    L.selesai(kf(p, naskah.tepi));
+    if (!L.ada) el.style.background = p > naskah.cerah - .02 ? '#f3cf8b' : '#0a1628';
     isyarat.style.opacity = kf(p, [.01, 1, .05, 0]);
     lewati.style.opacity = kf(p, [naskah.cerah - .03, 1, naskah.cerah, 0]); lewati.style.visibility = p > naskah.cerah ? 'hidden' : 'visible';
     // Teks penutup ikut naik dan memudar saat halaman mulai digulir
@@ -116,7 +99,6 @@ window.Cerita = naskah => {
       e.style.visibility = o > .01 ? 'visible' : 'hidden'; e.style.opacity = o;
       e.style.transform = `translate3d(-50%,${(1 - i) * 40 - u * 50 - lepas * H * .3}px,0)`;
     }
-    return th;
   };
 
   // ---- Gulir: kamera mengejar posisi gulir dengan halus; di ujung halaman cerita kembali ke awal
@@ -241,9 +223,10 @@ window.Cerita = naskah => {
     }, { passive: true });
   }
 
+  let lambat = 16, hitung = 0;
   const bingkai = ms => {
     requestAnimationFrame(bingkai);
-    const dt = Math.min(.05, (ms - lalu) / 1000 || .016); lalu = ms;
+    const dt = Math.min(.05, (ms - lalu) / 1000 || .016), jeda = ms - lalu; lalu = ms;
     const y = scrollY, tutup = y >= isiTop && y <= loopTop - H;
     if (tutup !== tidur) { tidur = tutup; el.classList.toggle('tidur', tutup); }
     const s = sasaran();
@@ -261,11 +244,12 @@ window.Cerita = naskah => {
     gambar.siap = true;
     mx += (tx - mx) * (1 - Math.exp(-dt * 3)); my += (ty - my) * (1 - Math.exp(-dt * 3));
     nav.classList.toggle('cerah', cam > naskah.cerah);
-    const th = gambar(cam, still.matches ? 0 : ms / 1000);
-    if (!still.matches) partikel(cam, th, ms / 1000, dt, clamp(cam - dulu, -.02, .02));
+    gambar(cam, still.matches ? 0 : ms / 1000, dt, clamp(cam - dulu, -.02, .02));
+    // HP yang kewalahan: ketajaman kanvas diturunkan bertahap, gerakan tetap mulus
+    if (jeda < 100 && el.classList.contains('lengkap')) { lambat += (jeda - lambat) * .05; if (++hitung > 50 && lambat > 21 && dpr > (W < 700 ? 1.5 : .8)) { hemat *= .8; hitung = 0; lambat = 16; ukur(); } }
   };
   new ResizeObserver(() => { ukur(); gambar.siap = false; }).observe(document.body);
-  still.addEventListener('change', () => { cam = kejar = sasaran(); gambar.siap = false; cx.clearRect(0, 0, W, H); });
+  still.addEventListener('change', () => { cam = kejar = sasaran(); gambar.siap = false; });
   // Meluncur pelan ke satu titik cerita (dipakai tombol pilihan); berhenti bila pengunjung menggulir sendiri
   const luncur = (tuju, lama) => new Promise(beres => {
     if (still.matches) { scrollTo({ top: tuju / T * tEnd, behavior: 'instant' }); return beres(); }
@@ -290,9 +274,8 @@ window.Cerita = naskah => {
   });
   addEventListener('pageshow', e => { if (e.persisted) { el.classList.add('siap'); putar(); } });
   // Tirai dibuka setelah gambar pembuka siap, paling lama 4 detik
-  const pembuka = B.filter(b => b.awal || b.daun).map(b => b.e.querySelector('img').decode().catch(() => {}));
-  Promise.race([Promise.all(pembuka), new Promise(d => setTimeout(d, 4000))]).then(() => el.classList.add('siap'));
-  // Sisanya diurai bergiliran di belakang layar
-  Promise.all(pembuka).then(async () => { for (const i of el.querySelectorAll('.dunia img')) await i.decode().catch(() => {}); el.classList.add('lengkap'); });
+  Promise.race([L.muat(B.filter(b => b.awal || b.daun)), new Promise(d => setTimeout(d, 4000))]).then(() => el.classList.add('siap'));
+  // Sisanya dimuat bergiliran sesuai urutan cerita
+  L.muat(B).then(() => el.classList.add('lengkap'));
   ukur(); cam = kejar = sasaran(); requestAnimationFrame(bingkai);
 };
