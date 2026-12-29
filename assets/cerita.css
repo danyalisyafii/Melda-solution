@@ -69,8 +69,8 @@
   .solusi{top:min(50vh + 44vw,100svh - 11.8rem)}
   .pilih{flex-direction:column;align-items:center}
   .lewati{right:16px;bottom:calc(100vh - 100svh + 1rem)}
-  .isyarat{align-items:flex-start;left:16px}
-  .isyarat i{margin-left:1.4rem}
+  .isyarat{align-items:flex-start;left:16px;bottom:calc(100vh - 100svh + 1rem)}
+  .isyarat i{display:none}
 }
 /* HP mendatar: tulisan dipadatkan di atas supaya adegannya tetap terlihat */
 @media (max-height:480px) and (min-width:560px){

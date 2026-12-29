@@ -23,10 +23,10 @@
       // Jalan keluar
       for (const k of [1, -1]) add(img('penjor', k > 0 ? { g: 'goyang', d: 9, t: -4 } : { g: 'goyang' }), { a: 180, w: 1.5, x: k * -1.3, y: .62, R: m(.8, 5, 1, 2.3), o: m(.8, 0, .86, 1) }, k < 0 ? 'balik halus' : 'halus');
       add(img('pasangan-jalan'), { a: 180, w: .72, rendah: m(.84, 0, .95, .65), y: F + .06, R: m(.74, 1.75, .8, 2.3, 1, 3), o: m(.745, 0, .775, 1) });
-      for (const k of [1, -1]) mayang(k, i => ({ a: 180, w: .95, rendah: .35, x: k * .92, y: .66, R: m(.82, 3.8 - i * .06, 1, 1.9 - i * .06), o: m(.83, 0, .88, 1) }), 'halus');
+      for (const k of [1, -1]) mayang(k, i => ({ a: 180, w: .95, kata: .69, kecil: .6, rendah: .35, x: k * .92, y: .66, R: m(.82, 3.8 - i * .06, 1, 1.9 - i * .06), o: m(.83, 0, .88, 1) }), 'halus');
       // Gerbang kembar mayang: membuka seperti daun pintu
-      for (const k of [1, -1]) mayang(k, i => ({ awal: 1, dekat: 1, w: 1.25, x: [.015, k * .33, .15, k * 1.02], y: .7, R: [0, 1.3 - i * .09, .16, .55 - i * .05], ry: [.015, 0, .14, k * 62], o: [.12, 1, .165, 0] }), 'halus');
-      [[-1, 0], [1, 0], [-1, 1], [1, 1]].forEach(d => add(img('daun'), { w: 1, dekat: 1, daun: d, R: [0, 1, .17, .42], o: [.13, 1, .175, 0] }, 'halus'));
+      for (const k of [1, -1]) mayang(k, i => ({ awal: 1, dekat: 1, kata: .8, kecil: .56, rendah: -.1, w: 1.25, x: [.015, k * .33, .15, k * 1.02], y: .7, R: [0, 1.3 - i * .09, .16, .55 - i * .05], ry: [.015, 0, .14, k * 62], o: [.12, 1, .165, 0] }), 'halus');
+      [[-1, 0], [1, 0], [-1, 1], [1, 1]].forEach(d => add(img('daun'), { w: 1, kecil: d[1] ? .5 : 1, dekat: 1, daun: d, R: [0, 1, .17, .42], o: [.13, 1, .175, 0] }, 'halus'));
     }
   });
 }

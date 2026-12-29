@@ -78,18 +78,19 @@
 
       // 5. Lampu ballroom, dari yang terdekat ke pelaminan sampai yang terdekat ke penonton. Satu gulir, satu lampu.
       [[-1.62, 3.2], [1.62, 3.2], [-1.45, 2.45], [1.45, 2.45], [-1.25, 1.8], [1.25, 1.8]].forEach(([x, R], i) => {
-        const t = .85 + i * .1, d = { kata: .6, rendah: [1.36, -1.3, 1.48, -3.4], x, y: y3 - 1.38, w: .78, R };
-        add(img('sorot-hangat', i % 2 ? { g: 'ayun', d: 11, t: -5 } : { g: 'ayun' }), { kata: .6, w: 1.9, x: x * .93, y: y3 + .16, R: R + .02, o: [t - .055, 0, t - .01, .85, 1.38, .85, 1.47, 0] });
+        // Cahaya berawal tepat di tengah lampunya dan jatuh sampai ke lantai
+        const t = .85 + i * .1, d = { kata: .6, rendah: [.76, -1.3, .84, -.9, 1.36, -.9, 1.48, -3.4], x, y: y3 - 1.38, w: .78, R };
+        add(img('sorot-hangat', i % 2 ? { g: 'ayun', d: 11, t: -5 } : { g: 'ayun' }), { kata: .6, rendah: [1.36, 0, 1.48, -2.5], w: 1.9, h: 2.02, hHp: 2.92, x, y: y3 + .16, R: R + .02, o: [t - .055, 0, t - .01, .85, 1.38, .85, 1.47, 0] });
         add(img('kristal'), { ...d, o: [.66, 0, .75, 1, 1.4, 1, 1.48, .5] });
         add(img('kristal-nyala'), { ...d, R: R - .005, o: [t - .06, 0, t - .015, 1] });
       });
 
       // 6. Terang: tim yang sama, sekarang kompak
       add(img('tim-kompak'), { rendah: [1.36, 0, 1.5, .85], w: 1.4, y: y3 + .02, R: rTim, o: [1.07, 0, 1.15, 1] });
-      for (const k of [1, -1]) mayang(k, i => ({ rendah: [1.36, 0, 1.5, .75], w: .95, x: k * 1.5, y: y3 + .04, R: [1.36, 3.6 - i * .06, 1.5, 2.75 - i * .06], o: [1.37, 0, 1.47, 1] }), 'halus');
+      for (const k of [1, -1]) mayang(k, i => ({ rendah: [1.36, 0, 1.5, .75], kata: .76, w: .95, x: k * 1.5, y: y3 + .04, R: [1.36, 3.6 - i * .06, 1.5, 2.75 - i * .06], o: [1.37, 0, 1.47, 1] }), 'halus');
 
       // Pembuka: kembar mayang yang sudah terbuka, berdiri remang di kiri dan kanan lampu
-      for (const k of [1, -1]) mayang(k, i => ({ awal: 1, dekat: 1, w: 1.15, x: [0, k * .74, .1, k * 1.05], y: .66, R: [0, 1.3 - i * .08, .1, .6 - i * .05], ry: [0, k * 14, .1, k * 50], o: [.05, 1, .09, 0] }), 'remang');
+      for (const k of [1, -1]) mayang(k, i => ({ awal: 1, dekat: 1, kata: .42, kecil: .5, rendah: -.05, w: 1.15, x: [0, k * .74, .1, k * 1.05], y: .66, R: [0, 1.3 - i * .08, .1, .6 - i * .05], ry: [0, k * 14, .1, k * 50], o: [.05, 1, .09, 0] }), 'remang');
     }
   });
 }

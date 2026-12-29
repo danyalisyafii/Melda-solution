@@ -173,8 +173,8 @@ window.Lukis = (cv, B, berubah) => {
       let o = b.O * Math.min(1, (kini - tk.sejak) / 350 + (t ? 0 : 1));
       if (b.lantai) return bidang(kali(kam, kali(pindah(0, b.L ?? y, 0), pX(90))), tk.tex, (u, v) => [u * 10 - 5, v * 10 - 5], o, 0, 1, 0);
       if (b.daun) {
-        const [k, d] = b.daun, q = d ? .62 : .8, h = b.w * tk.h / tk.w;
-        return bidang(kali(kam, pindah(x, y, -b.J)), tk.tex, (u, v) => [-k * q * u * b.w, (d ? -q : q) * (.89 - h * (1 - v))], o, 0, 1, b.buram);
+        const [k, d] = b.daun, q = d ? .62 : .8, h = b.W * tk.h / tk.w;
+        return bidang(kali(kam, pindah(x, y, -b.J)), tk.tex, (u, v) => [-k * q * u * b.W, (d ? -q : q) * (.89 * b.W - h * (1 - v))], o, 0, 1, b.buram);
       }
       let M = kali(kali(kam, pY(-b.a)), pindah(x, y, -b.J)); if (ry) M = kali(M, pY(ry)); if (rz) M = kali(M, pZ(rz));
       if (i.ucap || i.tanya) {
@@ -190,9 +190,9 @@ window.Lukis = (cv, B, berubah) => {
         const px = (i.r ? .38 : -.38) * w;
         return bidang(M, tk.tex, (u, v) => [px + (-w / 2 - tp + u * (w + 2 * tp) - px) * sk, gy + (v * (h + 2 * tp) - h - tp) * sk], o, 0, 1, 0);
       }
-      const h = b.h || b.w * tk.h / tk.w, x0 = b.engsel ? (b.engsel > 0 ? 0 : -b.w) : -b.w / 2, dasarY = b.bawah || 0;
-      const [p, sy, og, pv] = i.g && t ? GERAK[i.g](t, i) : DIAM, c = Math.cos(p * rad), s = Math.sin(p * rad), cx = x0 + b.w / 2, cy = pv ? 0 : -h;
-      bidang(M, tk.tex, (u, v) => { const dx = x0 + u * b.w - cx, dy = ((v - 1) * h - cy) * sy; return [cx + dx * c - dy * s, cy + dx * s + dy * c + dasarY]; }, o * og, b.balik, b.redup, b.buram);
+      const h = b.T || b.W * tk.h / tk.w, x0 = b.engsel ? (b.engsel > 0 ? 0 : -b.W) : -b.W / 2, dasarY = b.bawah || 0;
+      const [p, sy, og, pv] = i.g && t ? GERAK[i.g](t, i) : DIAM, c = Math.cos(p * rad), s = Math.sin(p * rad), cx = x0 + b.W / 2, cy = pv ? 0 : -h;
+      bidang(M, tk.tex, (u, v) => { const dx = x0 + u * b.W - cx, dy = ((v - 1) * h - cy) * sy; return [cx + dx * c - dy * s, cy + dx * s + dy * c + dasarY]; }, o * og, b.balik, b.redup, b.buram);
     },
     kabut(o, t) { sesudah = { i: urut.length, o, g: [.224 - .448 * bolak(t, 26), .448 * bolak(t, 38) - .224] }; urut.push({}); },
     // Partikel dalam piksel layar: pusat, sumbu datar, sumbu tegak
