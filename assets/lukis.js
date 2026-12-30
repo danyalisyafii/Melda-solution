@@ -20,6 +20,7 @@ window.Lukis = (cv, B, berubah) => {
     toska: [.5, 1.1, 3, 1.25, [0, 236, 246, 236, 1], [.45, 206, 231, 232, 1], [1, 168, 206, 222, 1]],
     jingga: [.5, 1.1, 3, 1.25, [0, 255, 238, 205, 1], [.45, 255, 214, 172, 1], [1, 246, 170, 146, 1]],
     petang: [.5, 1.1, 3, 1.25, [0, 250, 178, 152, 1], [.4, 176, 116, 168, 1], [1, 78, 66, 140, 1]],
+    biru2: [.5, 1.1, 3, 1.25, [0, 224, 243, 250, 1], [.45, 150, 208, 238, 1], [1, 84, 160, 216, 1]],
     biru: [.5, .55, .5, .55, [0, 92, 134, 189, 1], [.42, 41, 74, 125, 1], [1, 11, 26, 54, 1]],
     fajar: [.5, .66, .6, .62, [0, 255, 253, 244, 1], [.3, 255, 238, 194, 1], [.62, 243, 207, 139, 1], [1, 217, 167, 101, 1]]
   };
@@ -38,6 +39,8 @@ window.Lukis = (cv, B, berubah) => {
     benda: ['attribute vec4 p;attribute vec2 q;attribute vec3 r;varying vec2 u;varying vec3 v;void main(){u=q;v=r;gl_Position=p;}',
       'precision mediump float;varying vec2 u;varying vec3 v;uniform sampler2D g;void main(){vec4 c=texture2D(g,u,v.z);gl_FragColor=vec4(mix(vec3(dot(c.rgb,vec3(.3,.6,.1))),c.rgb,.6+.4*v.y)*v.y,c.a)*v.x;}']
   };
+  // Kobaran api: dihitung dari derau yang mengalir ke atas. v.y = benih, v.x = opasitas
+  KODE.api = [KODE.benda[0], 'precision highp float;varying vec2 u;varying vec3 v;uniform float t;float a(vec2 q){vec3 a=fract(vec3(q.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(a(i),a(i+vec2(1.,0.)),f.x),mix(a(i+vec2(0.,1.)),a(i+1.),f.x),f.y);}float b(vec2 q){return n(q)*.54+n(q*2.1+7.)*.28+n(q*4.3+3.)*.18;}void main(){float y=1.-u.y,x=(u.x-.5)*2.;vec2 s=vec2(v.y*17.,v.y*31.);float g=b(vec2(x*1.6,y*1.5-t*.9)+s)-.5;x+=g*1.1*y;float k=b(vec2(x*2.6,y*2.1-t*1.7)+s*1.7);float l=b(vec2(x*2.2+t*.12,t*.5)+s*2.3);float f=(1.-x*x*1.15)*(.62+l*.75)-y*1.28+(k-.5)*1.45*(.35+y);f-=smoothstep(.55,1.,y)*1.1;f*=smoothstep(0.,.05,y)*smoothstep(0.,.12,u.x)*smoothstep(1.,.88,u.x);float o=smoothstep(.0,.34,f);vec3 c=mix(vec3(.62,.08,.02),vec3(.97,.36,.04),smoothstep(.02,.3,f));c=mix(c,vec3(1.,.72,.16),smoothstep(.25,.58,f));c=mix(c,vec3(1.,.95,.7),smoothstep(.55,.95,f));o*=v.x;gl_FragColor=vec4(c*o,o*.9);}'];
   let prog, layar, titik, pakai;
   const siapkan = () => {
     prog = {}; pakai = null;
@@ -72,7 +75,12 @@ window.Lukis = (cv, B, berubah) => {
     bayang: () => kanvas(256, 64, g => { g.scale(1, .25); const q = g.createRadialGradient(128, 128, 0, 128, 128, 128); q.addColorStop(0, 'rgba(48,36,88,.6)'); q.addColorStop(.6, 'rgba(48,36,88,.35)'); q.addColorStop(1, 'rgba(48,36,88,0)'); g.fillStyle = q; g.fillRect(0, 0, 256, 256); }),
     pijar: () => kanvas(128, 128, g => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, 'rgba(255,238,180,.95)'); q.addColorStop(.2, 'rgba(255,214,130,.5)'); q.addColorStop(1, 'rgba(255,190,110,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); }),
     rimbun: () => kanvas(8, 8, g => { g.fillStyle = '#1b423a'; g.fillRect(0, 0, 8, 8); }),
+    asap: () => kanvas(128, 128, g => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, 'rgba(70,52,58,.55)'); q.addColorStop(.5, 'rgba(70,52,58,.28)'); q.addColorStop(1, 'rgba(70,52,58,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); }),
+    putih: () => kanvas(8, 8, g => { g.fillStyle = '#f4fafd'; g.fillRect(0, 0, 8, 8); }),
+    siang: () => kanvas(8, 256, g => { const q = g.createLinearGradient(0, 0, 0, 256); q.addColorStop(0, '#5aa6da'); q.addColorStop(.9, '#8cc8ea'); q.addColorStop(1, '#c4e4f4'); g.fillStyle = q; g.fillRect(0, 0, 8, 256); }),
+    karpet: () => kanvas(256, 256, g => { const q = g.createRadialGradient(128, 128, 0, 128, 128, 128); q.addColorStop(0, '#b8433c'); q.addColorStop(.5, '#a23a3a'); q.addColorStop(1, '#8c3038'); g.fillStyle = q; g.fillRect(0, 0, 256, 256); }),
     malam: () => kanvas(8, 128, g => { const q = g.createLinearGradient(0, 0, 0, 128); q.addColorStop(0, '#16264a'); q.addColorStop(1, '#2c4470'); g.fillStyle = q; g.fillRect(0, 0, 8, 128); }),
+    api: () => kanvas(2, 2, () => {}), // hanya penanda; gambarnya dihitung oleh program api
     tabir: () => kanvas(8, 8, g => { g.fillStyle = '#070a1a'; g.fillRect(0, 0, 8, 8); }),
     // Partikel sekali gambar: melati, mawar, dua sisi kertas, debu emas
     butir: () => kanvas(320, 64, g => {
@@ -94,8 +102,8 @@ window.Lukis = (cv, B, berubah) => {
       if (isi.ucap) {
         const r = EM * 1.24, s = EM * .5, [bl, br] = isi.r ? [r, s] : [s, r];
         g.beginPath(); g.moveTo(r, 0); g.arcTo(w, 0, w, h, r); g.arcTo(w, h, 0, h, br); g.arcTo(0, h, 0, 0, bl); g.arcTo(0, 0, w, 0, r); g.closePath();
-        g.shadowColor = 'rgba(20,5,12,.4)'; g.shadowBlur = EM * 1.1; g.shadowOffsetY = EM * .4; g.fillStyle = '#fff1dc'; g.fill();
-        g.shadowColor = 'transparent'; g.fillStyle = '#3a1c1c'; baris.forEach((b, i) => g.fillText(b, EM * 1.05, h / 2 + EM * (.04 + (i - (baris.length - 1) / 2) * 1.3)));
+        g.shadowColor = 'rgba(20,5,12,.4)'; g.shadowBlur = EM * 1.1; g.shadowOffsetY = EM * .4; g.fillStyle = isi.latar || '#fff1dc'; g.fill();
+        g.shadowColor = 'transparent'; g.fillStyle = isi.warna || '#3a1c1c'; baris.forEach((b, i) => g.fillText(b, EM * 1.05, h / 2 + EM * (.04 + (i - (baris.length - 1) / 2) * 1.3)));
       } else { g.shadowColor = 'rgba(8,20,44,.9)'; g.shadowBlur = EM * .5; g.fillStyle = '#d5e5ff'; g.fillText(teks, 0, h / 2); g.fillText(teks, 0, h / 2); }
     });
     return { ...unggah(c, c.width, c.height), tepi, isiW: w };
@@ -155,7 +163,7 @@ window.Lukis = (cv, B, berubah) => {
   const pY = d => { const c = Math.cos(d * rad), s = Math.sin(d * rad); return [c, 0, s, 0, 0, 1, 0, 0, -s, 0, c, 0]; }, pZ = d => { const c = Math.cos(d * rad), s = Math.sin(d * rad); return [c, -s, 0, 0, s, c, 0, 0, 0, 0, 1, 0]; };
   const tulisTitik = (i, x, y, w, u, v, o, redup, buram) => { const k = i * 9; isiTitik[k] = x; isiTitik[k + 1] = y; isiTitik[k + 2] = 0; isiTitik[k + 3] = w; isiTitik[k + 4] = u; isiTitik[k + 5] = v; isiTitik[k + 6] = o; isiTitik[k + 7] = redup; isiTitik[k + 8] = buram; };
   const SUDUT = [[0, 0], [1, 0], [0, 1], [0, 1], [1, 0], [1, 1]];
-  const catat = tex => { const a = urut[urut.length - 1]; if (a && a.tex === tex) a.n += 6; else urut.push({ tex, i: n, n: 6 }); n += 6; };
+  const catat = tex => { const a = urut[urut.length - 1]; if (a && a.tex === tex && !a.api) a.n += 6; else urut.push({ tex, i: n, n: 6 }); n += 6; };
   // sudut(u, v) -> posisi di bidang benda
   const bidang = (M, tex, sudut, o, balik, redup, buram, V) => {
     if (n + 6 > MAKS * 6) return;
@@ -180,7 +188,7 @@ window.Lukis = (cv, B, berubah) => {
     benda(b, x, y, ry, rz, t) {
       const i = b.isi, tk = T.get(kunci(i)); if (!tk) return;
       let o = b.O * Math.min(1, (kini - tk.sejak) / 350 + (t ? 0 : 1));
-      if (b.lantai) return bidang(kali(kam, kali(pindah(0, b.L ?? y, 0), pX(90))), tk.tex, (u, v) => [u * 10 - 5, v * 10 - 5], o, 0, 1, 0);
+      if (b.lantai) return bidang(kali(kam, kali(pindah(0, b.L ?? y, 0), pX(90))), tk.tex, (u, v) => [u * 10 - 5, v * 10 - 5], o, 0, b.redup ?? 1, 0);
       if (b.daun) {
         const [k, d] = b.daun, q = d ? .62 : .8, h = b.W * tk.h / tk.w;
         return bidang(kali(kam, pindah(x, y, -b.J)), tk.tex, (u, v) => [-k * q * u * b.W, (d ? -q : q) * (.89 * b.W - h * (1 - v))], o, 0, 1, b.buram);
@@ -200,6 +208,7 @@ window.Lukis = (cv, B, berubah) => {
         const px = (i.r ? .38 : -.38) * w;
         return bidang(M, tk.tex, (u, v) => [px + (-w / 2 - tp + u * (w + 2 * tp) - px) * sk, gy + (v * (h + 2 * tp) - h - tp) * sk], o, 0, 1, 0);
       }
+      if (i.n === 'api') { this.t = t; const h = b.T, p = urut.length; bidang(M, tk.tex, (u, v) => [(u - .5) * b.W, (v - 1) * h], o, 0, i.t || 0, 0); if (urut.length > p) urut[p].api = 1; return; }
       const h = b.T || b.W * tk.h / tk.w, x0 = b.engsel ? (b.engsel > 0 ? 0 : -b.W) : -b.W / 2, dasarY = b.bawah || 0;
       const [p, sy, og, pv] = b.roda ? [b.P, 1, 1, .5] : i.g && t ? GERAK[i.g](t, i) : DIAM, c = Math.cos(p * rad), s = Math.sin(p * rad), cx = x0 + b.W / 2, cy = -(1 - pv) * h;
       bidang(M, tk.tex, (u, v) => { const dx = x0 + u * b.W - cx, dy = ((v - 1) * h - cy) * sy; return [cx + dx * c - dy * s, cy + dx * s + dy * c + dasarY]; }, o * og, b.balik, b.redup, b.buram, b.V);
@@ -217,8 +226,8 @@ window.Lukis = (cv, B, berubah) => {
       for (const [nama, o] of sebelum) { const l = LANGIT[nama]; penuh('langit', u => { gl.uniform4fv(u.K, l.k); gl.uniform4fv(u.P, l.p); for (let i = 0; i < 4; i++) gl.uniform4fv(u['c' + i], l.c.slice(i * 4, i * 4 + 4)); gl.uniform1f(u.o, o); }); }
       if (this.s[0] > .003) penuh('sinar', u => { gl.uniform1f(u.o, this.s[0]); gl.uniform1f(u.r, this.s[1]); });
       gl.bindBuffer(gl.ARRAY_BUFFER, titik); gl.bufferData(gl.ARRAY_BUFFER, isiTitik.subarray(0, n * 9), gl.DYNAMIC_DRAW);
-      const pasang = () => {
-        pilih('benda'); const { q, r } = prog.benda; gl.bindBuffer(gl.ARRAY_BUFFER, titik);
+      const pasang = (nama = 'benda') => {
+        pilih(nama); const { q, r } = prog[nama]; gl.bindBuffer(gl.ARRAY_BUFFER, titik);
         gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(q); gl.enableVertexAttribArray(r);
         gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 36, 0); gl.vertexAttribPointer(q, 2, gl.FLOAT, false, 36, 16); gl.vertexAttribPointer(r, 3, gl.FLOAT, false, 36, 24);
       };
@@ -230,6 +239,7 @@ window.Lukis = (cv, B, berubah) => {
           penuh('kabut', u => { gl.uniform1f(u.o, sesudah.o); gl.uniform2fv(u.g, sesudah.g); });
           gl.disable(gl.SCISSOR_TEST); pasang(); return;
         }
+        if (a.api) { lepas(); pasang('api'); gl.uniform1f(prog.api.u.t, this.t % 600); gl.drawArrays(gl.TRIANGLES, a.i, a.n); gl.disableVertexAttribArray(prog.api.q); gl.disableVertexAttribArray(prog.api.r); pasang(); return; }
         gl.bindTexture(gl.TEXTURE_2D, a.tex); gl.drawArrays(gl.TRIANGLES, a.i, a.n);
       });
       lepas();
