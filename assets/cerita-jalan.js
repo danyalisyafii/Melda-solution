@@ -20,6 +20,7 @@
 
   const maju0 = [0, 0, .3, -.22, .56, .16, .78, -.14, 1, 0, 1.35, -.2, 1.7, 0, 2, .5, 2.35, -.2, 2.7, 0, 3, .5, 3.35, .1, 3.75, -.14, 4, 0, 4.3, -.2, 4.6, .2, 5, .35];
   const tinggi0 = [0, 0, .3, .13, .6, -.05, .8, .1, 1, 0, 1.4, .13, 1.7, -.04, 2, .02, 2.4, .14, 2.7, -.04, 3, .02, 3.4, .12, 3.75, .06, 4, 0, 4.3, .12, 4.6, 0];
+  const rendah0 = [.8, 0, 1, .045, 1.3, 0, 3.75, 0, 4, .045, 4.3, 0]; // di laptop kamera turun sedikit supaya trotoar dekat terlihat utuh
 
   // ---- Orbit: kamera naik memutari Vespa, menembus daun, lalu tiba tepat di atas mereka.
   // Tampak atas berdiri sendiri jauh di kanan (x = ATAS); perpindahannya tertutup daun pada saat SAPU.
@@ -44,7 +45,7 @@
     putar: fase(() => 0, 'putar', () => 0), tunduk: fase(() => 0, 'tunduk', () => 0), miring: p => p < SAPU ? 0 : 90 * (1 - tiba(p)), jauh: 1, cerah: -1, senja: [4.35, 6.6], tutup: 6.7, napas: .4,
     geser: fase(kam, 'geser', () => ATAS),
     maju: fase(p => kf(p, maju0), 'maju', p => RH - jarak(p)),
-    tinggi: fase(p => kf(p, tinggi0), 'tinggi', p => -TURUN * Math.min(1, sisa(p))),
+    tinggi: fase((p, hp) => kf(p, tinggi0) - (hp ? 0 : kf(p, rendah0)), 'tinggi', p => -TURUN * Math.min(1, sisa(p))),
     tegun: p => p < 5 ? 0 : p < SAPU ? (p - 5) * 1.6 : 1 - .1 * Math.min(1, sisa(p)),
     cahaya: [4.05, 1, 4.6, .8],
     langit: { merahmuda: [0, 1], lembayung: [.3, 0, .8, .8, 1.3, .8, 1.8, 0], toska: [2.1, 0, 2.7, 1, 3.2, 1, 3.6, 0], jingga: [3.2, 0, 3.7, 1], petang: [4.05, 0, 4.6, 1] },
@@ -56,6 +57,14 @@
       // ---- Latar yang memanjang
       ulang('j-awan', 4, 14, 2, 9, .7); ulang('j-jauh', 5, 12, 1, 8.4, 1.4, { o: .5 }); ulang('j-jauh', 7, 8.6, -1, 6, 1);
       ulang('j-rumput', 10, 5, -2, 3.4, F + 1.1); ulang('j-trotoar', 12, 4, -2, 2.6, F + .62); ulang('j-jalan', 12, 4, -2, 1.9, F + 1.94);
+      // Trotoar di sisi dekat, tempat pasangan 1 dan 4 berdiri: bibir putih, trotoar, lalu rumput. Turun dari layar sebelum kamera menunduk
+      const dekat = y => p => y + kf(p, [4.6, 0, 4.95, .9]), adaDekat = [4.95, 1, 4.96, 0];
+      for (let i = 0; i < 19; i++) {
+        const x = -2 + i * 2.58, balik = i % 2, awal = i < 3;
+        add(img('j-trotoar', { balik }), { w: 2.6, x, y: dekat(.913), R: 1.28, awal, o: adaDekat });
+        add(img('j-jalan', { balik }), { w: 2.6, h: .055, x, y: dekat(.512), R: 1.279, awal, o: adaDekat, jendela: () => [.011, .039] });
+        add(img('j-rumput', { balik }), { w: 2.6, x, y: dekat(1.25), R: 1.09, awal, o: adaDekat });
+      }
       for (const [x, y] of [[33, 3.86], [36.9, 3.86], [40.8, 3.86], [33, 5.8], [36.9, 5.8], [40.8, 5.8], [33, 7.7], [36.9, 7.7], [40.8, 7.7]]) add(img('j-jalan'), { w: 4, x, y: F + y, R: 1.901, o: [4.9, 0, 5, 1] }); // terlihat saat kamera menunduk
       for (const [x, k] of [[19, 0], [25.5, 1]]) add(img('j-bukit', { balik: k }), { w: 8, x, y: 1.2, R: 5.6 });
 
@@ -70,7 +79,7 @@
       add(img('j-pendopo'), { w: 2.7, x: (p, hp) => hp ? 8.6 : 9.5, y: F + .1, R: 3.9 });
       add(img('j-pendopo', { balik: 1 }), { w: 3, x: (p, hp) => hp ? 23.1 : 24.2, y: F + .1, R: 3.8 });
       add(img('j-atm'), { w: .98, x: (p, hp) => hp ? 15.42 : 16.35, y: F + .04, R: 2.55, kecil: .87 });
-      add(img('j-toko'), { w: 2, x: (p, hp) => hp ? 30.05 : 31.1, y: F + .04, R: 2.75, kecil: .85 });
+      add(img('j-toko'), { w: 2, x: (p, hp) => hp ? 30.05 : 31, y: F + .04, R: 2.75, kecil: .85 });
 
       // ---- Tanaman: [gambar, x, lebar, jarak, cermin]
       for (const [n, x, w, R, k] of [
