@@ -44,15 +44,21 @@ window.Cerita = naskah => {
   const N = innerWidth < 700 ? 70 : 150, D = [];
   for (let i = 0; i < N; i++) D.push({ x: Math.random(), y: Math.random(), z: Math.random(), r: Math.random() * 6.3, v: .4 + Math.random(), t: i % 5 });
   const partikel = (p, th, t, dt, laju) => {
+    const bara = naskah.bara ? kf(p, naskah.bara) : 0; // bagian partikel yang menjadi percikan api
     const kertas = kf(p, naskah.kertas), span = Math.max(W, H) * 1.5;
     for (const q of D) {
-      q.y += dt * .035 * q.v * (q.t > 2 ? -.6 : 1); q.z -= dt * .012 * q.v + laju * .9;
+      const api = q.r / 6.3 < bara;
+      q.y += dt * .035 * q.v * (api ? -4.2 : q.t > 2 ? -.6 : 1); q.z -= dt * .012 * q.v + laju * .9;
       q.x += Math.sin(t * .5 * q.v + q.r) * dt * .012;
       q.y -= Math.floor(q.y); q.z -= Math.floor(q.z); q.x -= Math.floor(q.x);
       const d = .35 + q.z * 1.9; let u = q.x + th / 180 * .9; u -= Math.floor(u);
       const x = W / 2 + (u - .5) * span / d, y = H / 2 + (q.y - .5) * span * .85 / d;
       if (x < -40 || x > W + 40 || y < -40 || y > H + 40) continue;
       const a = clamp(q.z * 7) * clamp((1 - q.z) * 5), s = S * .0105 / d;
+      if (api) { // percikan: naik cepat, meliuk, dan memanjang searah gerak
+        const g = s * (1.1 + .5 * Math.sin(t * 9 * q.v + q.r)), w = Math.sin(t * 2.2 * q.v + q.r * 4);
+        L.butir(4, x + w * S * .03 / d, y, g, 0, -w * g * .9, g * 2.1, a * (.7 + .3 * Math.sin(t * 11 * q.v + q.r))); continue;
+      }
       if (q.t > 2) { const g = s * (2 + Math.sin(t * 2 * q.v + q.r)); L.butir(4, x, y, g, 0, 0, g, a * (.55 + .45 * Math.sin(t * 1.7 * q.v + q.r))); continue; }
       const c = Math.cos(q.r + t * .5 * q.v), n = Math.sin(q.r + t * .5 * q.v), f = Math.sin(t * 1.3 * q.v + q.r * 3);
       const kr = q.t === 1 ? kertas : 0;
@@ -86,7 +92,7 @@ window.Cerita = naskah => {
     tampil.sort((a, b) => b.J - a.J || a.no - b.no); // yang jauh digambar dulu
     for (const b of tampil) {
       let x = v(b.x, p), y = v(b.y, p);
-      b.W = b.w * (W < 700 && b.kecil || 1); b.T = W < 700 && b.hHp || b.h; // ukuran khusus HP
+      b.W = v(b.w, p) * (W < 700 && b.kecil || 1); b.T = W < 700 && b.hHp || b.h; // ukuran khusus HP
       if (b.roda) b.P = v(b.roda, p);
       if (W < 700) { x *= b.kata || 1; y += b.rendah ? v(b.rendah, p) : 0; }
       if (b.daun) { // melekat di sudut layar, lalu terdorong keluar
