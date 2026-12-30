@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Melda Solutions — Sistem Manajemen Pernikahan untuk Wedding Organizer dan Calon Pengantin</title>
-<meta name="description" content="Melda Hub: aplikasi untuk merencanakan dan mengelola pernikahan. Rundown, vendor, anggaran, tamu, dan tautan klien dalam satu tempat. Untuk wedding organizer dan calon pengantin.">
+<title>Melda Solutions — Aplikasi Persiapan Nikah untuk Calon Pengantin</title>
+<meta name="description" content="Catat daftar tamu, anggaran, rundown, dan seserahan pernikahan kalian di satu tempat. Mulai gratis, tanpa biaya bulanan.">
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,6 +12,28 @@
 <link rel="stylesheet" href="assets/situs.css?v=2">
 <link rel="stylesheet" href="assets/cerita.css?v=4">
 <script>document.documentElement.classList.add("js")</script>
+<style>
+@media (min-width:641px){.isyarat{bottom:calc(100vh - 100svh + 1.3rem)}.isyarat i{display:none}}
+:root{--panjang:1800vh}
+.js .cerita,.tirai{background:#fbdcd8}
+.teks.jalan{width:calc(100% - 12vw);text-align:left;color:#a8261c;top:clamp(5.6rem,15vh,9rem)}
+.teks.jalan h2{font:600 clamp(2.3rem,4.9vw,4.6rem)/1 var(--sans);letter-spacing:-.04em;text-wrap:nowrap}
+.teks.jalan h2 span{display:block}
+.teks.jalan h2 span:nth-child(2){margin-left:1.15em}
+.teks.jalan h2 span:nth-child(3){margin-left:.35em}
+.teks.jalan p{margin:1.2rem 0 0;max-width:34ch;color:#4a2740;font-weight:500;font-size:1.05rem}
+.teks.jalan .wo{display:inline-block;margin-top:.6rem;padding:.7rem 0;color:#4a2740;font-weight:600;font-size:.92rem;text-underline-offset:4px}
+@media (max-width:640px){.teks.jalan{width:calc(100% - 40px);top:5.2rem}.teks.jalan h2{font-size:clamp(2.1rem,10.5vw,2.9rem)}.teks.jalan p{margin-top:.8rem;font-size:.95rem}}
+.teks.jalan .cta{justify-content:flex-start;margin-top:1.1rem}
+@media (max-width:640px){.teks.jalan.akhir .cta{gap:.5rem;flex-wrap:nowrap}.teks.jalan.akhir .btn{padding:.75rem 1rem;font-size:.9rem;white-space:nowrap}}
+.teks.jalan.akhir p{max-width:64ch}
+.pains{grid-template-columns:repeat(4,1fr)}
+@media (max-width:1000px){.pains{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.pains{grid-template-columns:1fr}}
+/* Isi layar HP menyambung ke isi halaman */
+.hero{--emas:#fde9e0}
+.js .hero::before{background:linear-gradient(rgba(253,233,224,0),rgba(253,233,224,.8) 45%,#fde9e0)}
+</style>
 </head>
 <body>
 
@@ -44,25 +66,33 @@
 <div class="cerita">
   <canvas aria-hidden="true"></canvas>
   <div class="tirai" aria-hidden="true"></div>
-  <div class="teks gelap" data-p="-1,0,0.03,0.08">
-    <span class="script">sebelum hari bahagia</span>
-    <h2>Di balik kembar mayang, ada cerita yang jarang diceritakan.</h2>
-    <div class="pilih">
-      <a class="btn emas" href="wo/" data-buka>Klik di sini jika Anda WO</a>
-      <a class="btn btn-solid" href="#beranda" data-luncur=".43">Klik di sini jika Anda bukan WO</a>
-    </div>
+  <div class="teks jalan" data-p="-1,0,.05,.16">
+    <h2><span>Semua berawal</span><span>dari satu</span><span>obrolan.</span></h2>
+    <p>Ikut keliling kota sebentar, yuk.</p>
+    <a class="wo" href="wo/" data-buka>Anda wedding organizer? Klik di sini</a>
   </div>
-  <div class="teks gelap" data-p="0.274,0.354,0.524,0.58">
-    <h2>Ada pasangan yang tersesat.</h2>
-    <p>Mereka ingin menikah, tetapi tidak tahu harus mulai dari mana. Tanpa bekal pengetahuan, setiap pintu terasa buntu.</p>
+  <div class="teks jalan" data-p=".88,.97,1.04,1.12">
+    <h2><span>Daftar tamu</span><span>tidak jelas.</span></h2>
+    <p>Belum sepakat siapa yang diundang.</p>
   </div>
-  <div class="teks terang" data-p="0.807,0.909,2,3">
-    <span class="script">kami hadir</span>
-    <h2>Untuk membukakan jalan.</h2>
-    <p>Melda Solutions menyatukan checklist, vendor, anggaran, dan daftar tamu pernikahan Anda, supaya Anda selalu tahu langkah berikutnya.</p>
-    <div class="cta"><a class="btn btn-navy" href="https://hub.meldasolutions.com">Daftar gratis</a><a class="btn btn-line" href="#beranda">Lihat caranya</a></div>
+  <div class="teks jalan" data-p="1.88,1.97,2.04,2.12">
+    <h2><span>Uangnya habis</span><span>ke mana?</span></h2>
+    <p>DP sudah dibayar, sisanya tidak tercatat.</p>
   </div>
-  <div class="isyarat" aria-hidden="true"><span>Gulir untuk membuka</span><i></i></div>
+  <div class="teks jalan" data-p="2.88,2.97,3.04,3.12">
+    <h2><span>Tema dan rundown</span><span>tidak sejalan.</span></h2>
+    <p>Masing-masing punya bayangan sendiri.</p>
+  </div>
+  <div class="teks jalan" data-p="3.88,3.97,4.04,4.12">
+    <h2><span>Seserahan</span><span>lupa dicatat.</span></h2>
+    <p>Sudah sampai mall, daftarnya entah di mana.</p>
+  </div>
+  <div class="teks jalan akhir" data-p="6.76,6.94,9,10">
+    <h2><span>Catat semuanya</span><span>di Melda.</span></h2>
+    <p>Daftar tamu, anggaran, rundown, dan seserahan ada di satu tempat.</p>
+    <div class="cta"><a class="btn btn-navy" href="https://hub.meldasolutions.com">Daftar gratis</a><a class="btn btn-line" href="#fitur">Lihat fiturnya</a></div>
+  </div>
+  <div class="isyarat" aria-hidden="true"><span>Gulir untuk jalan</span><i></i></div>
   <a class="lewati" href="#beranda">Lewati cerita</a>
 </div>
 
@@ -78,9 +108,9 @@
     </div>
     <div class="wrap">
       <div>
-        <span class="script">untuk wedding organizer dan calon pengantin</span>
-        <h1>Satu sistem untuk semua pernikahan yang <em>Anda tangani.</em></h1>
-        <p>Rundown, vendor, anggaran, klien, dan tamu undangan dalam satu tempat. Tim Anda berhenti mencari info di grup chat dan mulai bekerja dari sumber yang sama.</p>
+        <span class="script">untuk calon pengantin</span>
+        <h1>Nikahnya sekali, siapkan dengan <em>tenang.</em></h1>
+        <p>Daftar tamu, anggaran, rundown, dan seserahan kalian tercatat di satu tempat. Tidak perlu lagi mencari-cari di chat atau saling tanya siapa yang pegang daftarnya.</p>
         <div class="cta">
           <a class="btn btn-solid" href="https://hub.meldasolutions.com">Daftar gratis</a>
           <a class="btn btn-ghost" href="#harga">Lihat harga</a>
@@ -97,7 +127,7 @@
           <li><time>11.00</time><div>Resepsi dibuka<span>Katering, MC, band</span></div><b class="tag">Berikutnya</b></li>
           <li><time>13.00</time><div>Lempar bunga<span>Kru lapangan</span></div></li>
         </ol>
-        <footer><span>12 vendor · 9 kru</span><span>Data contoh</span></footer>
+        <footer><span>Rundown pernikahan</span><span>Data contoh</span></footer>
       </aside>
     </div>
   </section>
@@ -105,12 +135,13 @@
   <section>
     <div class="wrap">
       <span class="script">terdengar familier?</span>
-      <h2>Lima aplikasi, tiga grup chat, satu hari-H.</h2>
-      <p class="lead">Semakin banyak acara yang berjalan bersamaan, semakin mudah ada detail yang terlewat.</p>
+      <h2>Yang bikin ribut biasanya bukan cintanya.</h2>
+      <p class="lead">Empat hal ini sering jadi bahan berantem karena tidak pernah dicatat berdua.</p>
       <div class="pains">
-        <div><h3>Info tercecer</h3><p>Rundown di Excel, kontak vendor di ponsel, bukti transfer di chat. Mencarinya memakan waktu di saat paling genting.</p></div>
-        <div><h3>Pembayaran sulit dipantau</h3><p>DP klien, termin vendor, dan pelunasan dicatat di tempat berbeda, sehingga jatuh tempo mudah terlupa.</p></div>
-        <div><h3>Klien terus bertanya</h3><p>Pengantin ingin tahu progres setiap hari, dan tim Anda menjawab pertanyaan yang sama berulang kali.</p></div>
+        <div><h3>Tamu terus bertambah</h3><p>Nama dari kalian, dari Ibu, dan dari kantor tercampur, padahal jumlah porsi harus segera dipastikan.</p></div>
+        <div><h3>Uang keluar tanpa catatan</h3><p>DP sudah dibayar ke beberapa vendor, tapi tidak ada yang tahu persis sisanya berapa.</p></div>
+        <div><h3>Bayangan acara berbeda</h3><p>Satu membayangkan adat, satu lagi rustic. Susunan acaranya baru dibahas saat harinya sudah dekat.</p></div>
+        <div><h3>Seserahan ada yang lupa</h3><p>Sudah sampai mall, daftarnya ada di chat minggu lalu dan tidak ketemu.</p></div>
       </div>
     </div>
   </section>
@@ -118,19 +149,19 @@
   <section class="features" id="fitur">
     <div class="wrap">
       <span class="script">fitur</span>
-      <h2>Semua pekerjaan WO, dari kontrak sampai hari-H.</h2>
+      <h2>Empat bahan ribut tadi, sekarang ada tempatnya.</h2>
       <div class="split">
         <div class="photo-stack">
           <img src="https://images.unsplash.com/photo-1670529776180-60e4132ab90c?auto=format&fit=crop&w=900&q=70" alt="Gapura bunga putih di atas lorong dengan kursi emas untuk upacara pernikahan" loading="lazy">
           <img src="https://images.unsplash.com/photo-1524777313293-86d2ab467344?auto=format&fit=crop&w=600&q=70" alt="Dekorasi bunga dan lilin di atas meja resepsi" loading="lazy">
         </div>
         <div class="grid">
-          <article class="card"><h3>Dasbor banyak acara</h3><p>Semua pernikahan yang sedang berjalan dalam satu layar, lengkap dengan keuangan, tim, dan daftar vendor usaha Anda.</p></article>
-          <article class="card"><h3>Rundown &amp; checklist</h3><p>Susun rundown per menit dari pustaka acara adat, tunjuk penanggung jawab tiap sesi, dan pantau checklist persiapan.</p></article>
-          <article class="card"><h3>Vendor</h3><p>Kontak, katalog, status deal, dan catatan kebutuhan setiap vendor tersimpan per acara.</p></article>
-          <article class="card"><h3>Anggaran &amp; pembayaran</h3><p>Rencana biaya per pos, DP, termin, dan pelunasan klien maupun vendor tercatat di satu tempat.</p></article>
-          <article class="card"><h3>Tautan klien ber-PIN</h3><p>Pengantin melihat progres, ikut mengisi daftar tamu, seserahan, dan data lain, serta mengirim permintaan tanpa chat panjang.</p></article>
-          <article class="card"><h3>Tamu, denah, dan berkas nikah</h3><p>Daftar tamu seperti Excel, denah venue, daftar dokumen nikah, dan perlengkapan hari-H, semuanya bisa diunduh.</p></article>
+          <article class="card"><h3>Daftar tamu</h3><p>Semua nama undangan di satu daftar, bentuknya seperti Excel dan bisa diunduh. Termasuk fitur gratis.</p></article>
+          <article class="card"><h3>Anggaran</h3><p>Rencana biaya per pos, lengkap dengan DP, termin, dan pelunasan ke vendor.</p></article>
+          <article class="card"><h3>Rundown</h3><p>Susun acara per menit. Pustaka acara adat sudah tersedia sebagai titik awal.</p></article>
+          <article class="card"><h3>Seserahan</h3><p>Isi seserahan tercatat di satu daftar, jadi tinggal buka HP waktu belanja.</p></article>
+          <article class="card"><h3>Checklist &amp; hitung mundur</h3><p>Lihat apa yang belum disiapkan dan berapa hari lagi menuju hari-H. Termasuk fitur gratis.</p></article>
+          <article class="card"><h3>Vendor, denah, dan berkas nikah</h3><p>Kontak vendor, denah tempat acara, daftar dokumen nikah, dan perlengkapan hari-H.</p></article>
         </div>
       </div>
     </div>
@@ -139,11 +170,11 @@
   <section id="cara-kerja">
     <div class="wrap">
       <span class="script">cara kerja</span>
-      <h2>Mulai dari satu acara.</h2>
+      <h2>Mulai dari satu obrolan.</h2>
       <ol class="steps">
-        <li><h3>Daftar dan buat acara</h3><p>Daftar gratis, lalu buat acara pertama. Checklist persiapan dan pustaka acara adat siap dipakai sebagai titik awal.</p></li>
-        <li><h3>Ajak tim dan pengantin</h3><p>Tim masuk dengan hak akses masing-masing. Pengantin ikut mengisi lewat tautan ber-PIN, tanpa perlu membuat akun.</p></li>
-        <li><h3>Jalankan hari-H</h3><p>Rundown, penanggung jawab, vendor, dan denah ada di satu layar, dan bisa dicetak untuk kru lapangan.</p></li>
+        <li><h3>Daftar gratis</h3><p>Buat akun, lalu isi acara pernikahan kalian. Checklist persiapan sudah siap dipakai.</p></li>
+        <li><h3>Isi berdua</h3><p>Mulai dari yang paling sering bikin ribut: siapa yang diundang dan berapa anggarannya.</p></li>
+        <li><h3>Buka yang diperlukan</h3><p>Butuh rundown atau seserahan? Buka satu fitur saja, atau semuanya sekaligus.</p></li>
       </ol>
       <div class="gallery">
         <figure><img src="https://images.unsplash.com/photo-1738225734899-30852be7e396?auto=format&fit=crop&w=600&q=70" alt="Area upacara pernikahan dengan karpet hijau dan bunga putih" loading="lazy"></figure>
@@ -157,31 +188,17 @@
   <section class="pricing" id="harga">
     <div class="wrap">
       <span class="script">harga</span>
-      <h2>Bayar sesuai kebutuhan.</h2>
-      <p class="lead">Semua harga dalam Rupiah dan sudah merupakan harga akhir. Yang Anda beli adalah akses aplikasi Melda Hub (produk digital).</p>
+      <h2>Mulai gratis, bayar sekali kalau perlu.</h2>
+      <p class="lead">Semua harga dalam Rupiah dan sudah merupakan harga akhir. Yang kalian beli adalah akses aplikasi Melda Hub (produk digital).</p>
 
-      <h3 class="group">Untuk wedding organizer</h3>
-      <p class="group">Coba semua fitur gratis selama 30 hari. Setelah itu akun tetap bisa dipakai gratis untuk 2 acara aktif; pilih paket bila butuh lebih.</p>
-      <div class="plans">
-        <div class="plan"><small>Per klien</small><b data-price="wo_event">Rp 150.000</b>
-          <ul><li>Menambah 1 jatah acara aktif</li><li>Sekali bayar, tanpa biaya bulanan</li></ul></div>
-        <div class="plan"><small>Bulanan</small><b><span data-price="wo_month" style="font:inherit;color:inherit">Rp 850.000</span> <span>/ 30 hari</span></b>
-          <ul><li>Semua fitur terbuka</li><li>Acara tanpa batas</li><li>Finance, tim, dan konfirmasi permintaan klien</li></ul></div>
-        <div class="plan best"><small>Tahunan · paling hemat</small><b><span data-price="wo_year" style="font:inherit;color:inherit">Rp 8.000.000</span> <span>/ tahun</span></b>
-          <ul><li>Semua fitur terbuka</li><li>Acara tanpa batas</li><li>Berlaku 365 hari</li></ul></div>
-        <div class="plan"><small>Custom</small><b><span data-price="wo_custom" style="font:inherit;color:inherit">Rp 30.000.000</span> <span>/ 5 tahun</span></b>
-          <ul><li>Web dan logo usaha Anda sendiri</li><li>Semua fitur</li><li>Dibangun khusus; hubungi kami</li></ul></div>
-      </div>
-
-      <h3 class="group">Untuk calon pengantin (perorangan)</h3>
-      <p class="group">Satu akun untuk satu acara: pernikahan Anda sendiri. Tanpa biaya bulanan.</p>
+      <p class="group">Satu akun untuk satu acara: pernikahan kalian sendiri. Tanpa biaya bulanan.</p>
       <div class="plans two">
         <div class="plan"><small>Gratis</small><b>Rp 0</b>
           <ul><li>Ringkasan dan hitung mundur hari-H</li><li>Checklist persiapan</li><li>Daftar tamu</li><li>Uji coba semua fitur 60 menit, satu kali</li></ul></div>
         <div class="plan"><small>Buka satu fitur</small><b><span data-price="personal_item" style="font:inherit;color:inherit">Rp 10.000</span> <span>/ fitur</span></b>
-          <ul><li>Pilih: rundown, vendor, anggaran, seserahan, denah, berkas nikah, data isian, rias dan lagu, atau perlengkapan hari-H</li><li>Sekali bayar untuk acara Anda</li></ul></div>
+          <ul><li>Pilih: rundown, vendor, anggaran, seserahan, denah, berkas nikah, data isian, rias dan lagu, atau perlengkapan hari-H</li><li>Sekali bayar untuk acara kalian</li></ul></div>
         <div class="plan best"><small>Buka semua fitur</small><b data-price="personal_all">Rp 50.000</b>
-          <ul><li>Semua fitur terbuka sekaligus</li><li>Sekali bayar untuk acara Anda</li></ul></div>
+          <ul><li>Semua fitur terbuka sekaligus</li><li>Sekali bayar untuk acara kalian</li></ul></div>
       </div>
 
       <p class="paynote">Cara membeli: daftar dan masuk ke Melda Hub, pilih paket di menu Profil atau pada fitur yang terkunci, lalu bayar. Saat ini pembayaran lewat transfer bank dengan konfirmasi WhatsApp, dan paket aktif setelah pembayaran diperiksa. Pembayaran yang sudah diterima tidak dapat dikembalikan; rinciannya ada di <a href="ketentuan.html">Syarat Layanan dan Kebijakan Privasi</a>.</p>
@@ -193,8 +210,8 @@
     <div class="wrap">
       <div>
         <span class="script">sudah tersedia</span>
-        <h2>Undangan digital untuk klien Anda.</h2>
-        <p>Tawarkan undangan digital sebagai bagian dari paket WO Anda. Tautan undangan tiap acara bisa disimpan di Melda Hub dan ikut tampil di tautan klien.</p>
+        <h2>Undangan digital untuk tamu kalian.</h2>
+        <p>Setelah daftar tamunya beres, tinggal kirim undangannya. Lihat dulu pilihan undangan digital dari Melda.</p>
         <a class="btn btn-solid" href="https://undangan.meldasolutions.com">Lihat undangan digital</a>
       </div>
       <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=800&q=70" alt="Pengantin pria berjas biru mencium pengantin wanita bergaun putih" loading="lazy">
@@ -205,7 +222,7 @@
     <div class="wrap center">
       <span class="script">mulai sekarang</span>
       <h2>Coba dulu, gratis.</h2>
-      <p class="lead">Wedding organizer mendapat 30 hari semua fitur. Calon pengantin bisa langsung memakai fitur gratisnya. Ingin ditunjukkan lebih dulu? Minta demo lewat WhatsApp.</p>
+      <p class="lead">Checklist, daftar tamu, dan hitung mundur bisa langsung dipakai. Semua fitur lain bisa dicoba 60 menit, satu kali. Mau ditunjukkan dulu? Minta demo lewat WhatsApp.</p>
       <div class="cta">
         <a class="btn btn-navy" href="https://hub.meldasolutions.com">Daftar gratis</a>
         <a class="btn btn-line" href="https://wa.me/6285755755424?text=Halo%2C%20saya%20ingin%20demo%20Melda%20Solutions">Minta demo lewat WhatsApp</a>
@@ -233,6 +250,7 @@
       <div>
         <h4>Tautan</h4>
         <ul>
+          <li><a href="wo/">Untuk wedding organizer</a></li>
           <li><a href="https://hub.meldasolutions.com">Masuk / Daftar</a></li>
           <li><a href="#harga">Harga</a></li>
           <li><a href="ketentuan.html">Syarat Layanan dan Kebijakan Privasi</a></li>
@@ -247,7 +265,7 @@
 
 <script src="assets/lukis.js?v=5"></script>
 <script src="assets/cerita.js?v=5"></script>
-<script src="assets/cerita-perorangan.js?v=4"></script>
+<script src="assets/cerita-jalan.js?v=2"></script>
 <script src="assets/situs.js?v=2"></script>
 <script>
   // Foto latar hero: bergeser otomatis tiap 6 detik. Klik titik untuk memilih foto dan menghentikan geser otomatis.

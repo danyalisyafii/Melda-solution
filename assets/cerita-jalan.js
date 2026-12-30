@@ -59,29 +59,30 @@
       for (const [x, y] of [[33, 3.86], [36.9, 3.86], [40.8, 3.86], [33, 5.8], [36.9, 5.8], [40.8, 5.8], [33, 7.7], [36.9, 7.7], [40.8, 7.7]]) add(img('j-jalan'), { w: 4, x, y: F + y, R: 1.901, o: [4.9, 0, 5, 1] }); // terlihat saat kamera menunduk
       for (const [x, k] of [[19, 0], [25.5, 1]]) add(img('j-bukit', { balik: k }), { w: 8, x, y: 1.2, R: 5.6 });
 
+      // Area judul (kiri atas di laptop) dijaga kosong di tiap perhentian: yang tinggi di luar area itu, yang di belakangnya pendek
       // ---- Gedung: [gambar, x, lebar, jarak, cermin, ukuran di HP]
       for (const [n, x, w, R, k, kecil = .85] of [
-        [1, .5, .8, 3.5, 0, .62], [2, 1.05, .88, 2.85], [3, 2.02, .78, 3.3], [4, 2.3, .74, 2.8], [5, 3.75, .82, 3.9], [6, 3.7, .88, 2.95], [5, 1.75, 1, 4.6, 1, .62], [1, 4.1, .95, 4.5, 1], [3, 7.3, .95, 4.7, 1],
-        [4, 12, .8, 3.5, 1], [2, 12.6, .9, 2.9], [5, 11.7, .95, 4.4], [6, 13.9, .74, 3.1, 1], [2, 14.75, .7, 3.4, 1], [1, 17.4, .85, 3.6], [4, 17.5, .8, 2.9], [3, 18.3, .8, 3.3, 1],
-        [3, 26.7, .8, 3], [5, 25.8, .9, 4.2, 1], [2, 27.6, .8, 3.4], [6, 28.5, .72, 3.1], [1, 32.9, .85, 3.5, 1], [4, 33.1, .8, 2.9], [5, 32.2, .9, 4.4],
+        [1, .5, .8, 3.5, 0, .62], [2, 1.05, .88, 2.85], [3, 2.02, .78, 3.3], [4, 2.3, .74, 2.8], [5, 3.75, .82, 3.9], [6, 3.7, .88, 2.95], [5, 1.75, 1, 4.6, 1, .62], [1, 3.45, .95, 4.5, 1], [6, 7.2, .7, 4.7, 1],
+        [4, 12, .8, 3.5, 1], [2, 12.6, .9, 2.9], [5, 11.3, .95, 4.4], [6, 13.7, .68, 3.9, 1], [2, 14.6, .63, 3.8, 1], [1, 17.4, .85, 3.6], [4, 17.5, .8, 2.9], [3, 18.3, .8, 3.3, 1],
+        [3, 26.7, .8, 3], [5, 25.6, .9, 4.2, 1], [2, 27.5, .63, 3.8], [6, 28.4, .69, 3.9], [1, 32.9, .85, 3.5, 1], [4, 33.1, .8, 2.9], [5, 32.2, .9, 4.4],
         [6, 34.7, .7, 3.3], [2, 35.5, .7, 3.1, 1], [3, 37.3, .8, 3.4], [1, 38.1, .85, 3.9], [4, 38.3, .8, 2.95, 1], [2, 39.2, .9, 3.2]])
         add(img('j-gedung' + n, { balik: k }), { w, x: x < 5 ? (p, hp) => x - (hp ? 1.05 : 0) : x, y: F + (R > 3.6 ? .2 : .03), R, kecil, awal: x < 3 });
       add(img('j-pendopo'), { w: 2.7, x: (p, hp) => hp ? 8.6 : 9.5, y: F + .1, R: 3.9 });
       add(img('j-pendopo', { balik: 1 }), { w: 3, x: (p, hp) => hp ? 23.1 : 24.2, y: F + .1, R: 3.8 });
-      add(img('j-atm'), { w: .98, x: (p, hp) => hp ? 15.42 : 16.35, y: F + .04, R: 2.55 });
-      add(img('j-toko'), { w: 2, x: (p, hp) => hp ? 30.05 : 31.1, y: F + .04, R: 2.75 });
+      add(img('j-atm'), { w: .98, x: (p, hp) => hp ? 15.42 : 16.35, y: F + .04, R: 2.55, kecil: .87 });
+      add(img('j-toko'), { w: 2, x: (p, hp) => hp ? 30.05 : 31.1, y: F + .04, R: 2.75, kecil: .85 });
 
       // ---- Tanaman: [gambar, x, lebar, jarak, cermin]
       for (const [n, x, w, R, k] of [
-        ['pohon', -3.3, 1.75, 2.8], ['palem', -.35, 1, 3], ['semak', 4.7, 1.8, 3.1], ['pohon', 4.6, 1.9, 2.7, 1], ['palem', 4.95, 1.1, 3.35], ['semak', 7, 2, 2.75, 1], ['semak', 9.9, 2, 3.2], ['pohon', 10.9, 1.9, 2.9, 1], ['palem', 9.05, 1.1, 3.3, 1],
+        ['pohon', -3.6, 1.75, 2.8], ['palem', -.05, 1, 3], ['semak', 4.7, 1.8, 3.1], ['pohon', 4.6, 1.9, 2.7, 1], ['palem', 4.42, 1.1, 3.35], ['semak', 7, 2, 2.75, 1], ['semak', 9.9, 2, 3.2], ['pohon', 10.9, 1.9, 2.9, 1], ['palem', 9.05, 1.1, 3.3, 1],
         ['pohon', 12.1, 1.7, 2.7], ['semak', 13.6, 1.5, 2.8, 1], ['palem', 17, 1.1, 2.75],
-        ['pinus', 18.9, .95, 2.8], ['pohon', 19.5, 1.9, 3.3], ['pinus', 19.9, 1.1, 3.5, 1], ['pinus', 20.3, .85, 2.75], ['pinus', 20.8, .62, 4.2], ['semak', 20.4, 1.9, 3], ['pinus', 21.3, .42, 3.6, 1], ['semak', 22.3, 1.8, 2.85, 1], ['pinus', 23.1, .9, 4.6],
-        ['pinus', 25.1, .95, 2.9], ['pinus', 25.6, 1.1, 3.6, 1], ['pohon', 26, 1.8, 2.75], ['semak', 25.3, 1.9, 3.1], ['palem', 27, .9, 3.4], ['semak', 28.9, 1.4, 2.8], ['pohon', 33.4, 1.8, 2.7, 1], ['palem', 33.5, .9, 3.4], ['semak', 35.2, 1.6, 2.85], ['pohon', 38.6, 1.9, 2.7]])
-        add(img('j-' + n, { balik: k, ...(n === 'semak' ? {} : { g: 'gemetar', d: 4 + x % 2 }) }), { w, x, y: F + .03, R, kecil: .85, awal: x < 1 });
-      for (const x of [.55, 3.9, 6, 9.6, 12.9, 17.3, 27.2, 33, LAMPU[0]]) add(img('j-lampu'), { w: .3, x, y: F + .02, R: 2.45 });
+        ['pinus', 18.9, .95, 2.8], ['pohon', 19.2, 1.9, 3.3], ['pinus', 19.4, 1.1, 3.5, 1], ['pinus', 20.2, .85, 2.75], ['pinus', 20.9, .36, 4.2], ['semak', 20.4, 1.9, 3], ['pinus', 21.4, .34, 3.6, 1], ['semak', 22.3, 1.8, 2.85, 1], ['pinus', 23.1, .9, 4.6],
+        ['pinus', 25.1, .95, 2.9], ['pinus', 25.6, 1.1, 3.6, 1], ['pohon', 26, 1.8, 2.75], ['semak', 25.3, 1.9, 3.1], ['palem', 26.4, .9, 3.4], ['semak', 28.9, 1.4, 2.8], ['pohon', 33.4, 1.8, 2.7, 1], ['palem', 33.5, .9, 3.4], ['semak', 35.2, 1.6, 2.85], ['pohon', 38.6, 1.9, 2.7]])
+        add(img('j-' + n, { balik: k, ...(n === 'semak' ? {} : { g: 'gemetar', d: 4 + x % 2 }) }), { w, x: x === -.05 ? (p, hp) => hp ? -.55 : x : x, y: F + .03, R, kecil: .85, awal: x < 1 });
+      for (const x of [.55, 3.9, 5.6, 9.6, 12.9, 17.3, 27.2, 33, LAMPU[0]]) add(img('j-lampu'), { w: .3, x, y: F + .02, R: 2.45 });
       for (const x of LAMPU) add(img('pijar', { g: 'kedip' }), { w: 1.3, x, y: .29, R: 2.44, o: [4.1, 0, 4.55, .9], terang: 1 });
       add(img('j-bangku'), { w: .72, x: 7.75, y: F + .04, R: 2.4 });
-      for (const [x, k] of [[23.05, 0], [24.9, 1]]) add(img('j-janur', { g: 'gemetar', d: 3.1, balik: k }), { w: .62, x: (p, hp) => x + (hp ? k ? -1 : -.75 : 0), y: F + .03, R: 2.6 });
+      for (const [x, k] of [[23.15, 0], [24.9, 1]]) add(img('j-janur', { g: 'gemetar', d: 3.1, balik: k }), { w: .62, x: (p, hp) => x + (hp ? k ? -1 : -.75 : 0), y: F + .03, R: 2.6 });
 
       // ---- Vespa: tempatnya di layar hampir tetap, dunianya yang bergerak
       const vx = (d = 0) => (p, hp) => vespa(p, hp) + d, kali = (a, b) => p => kf(p, a) * kf(p, b), dasar = F + 50 * u;
@@ -93,13 +94,13 @@
       for (const [n, w, h, y] of [['hp', .126, 0, .1134], ['layar', .08, .19, .095]]) add(img('j-' + n), { w, h, x: vx(102 * u), y: F + 50 * u - 515 * u + y, R: V - (n === 'hp' ? .02 : .021), o: [4.76, 0, 4.84, 1], terang: 1 });
       add(img('j-isiHp'), { w: .08, h: .19, x: vx(102 * u), y: F + 50 * u - 515 * u + .095, R: V - .022, o: [4.76, 0, 4.84, 1], terang: 1, jendela: () => [0, .5] });
       add(img('j-vespa-buram'), { w: .95, x: vx(), y: dasar, R: V - .001, o: kabur });
-      const kata = (ucap, r, d, y, o, skala = 1) => add({ ucap, r, tetap: 1 }, { x: Array.isArray(d) ? (p, hp) => vespa(p, hp) + d[+hp] : vx(d), y: Array.isArray(y) ? (p, hp) => y[+hp] : y, R: V - .03, o, skala, skalaHp: skala > 1 ? .84 : 0 });
+      const kata = (ucap, r, d, y, o, skala = 1.16) => add({ ucap, r, tetap: 1 }, { x: Array.isArray(d) ? (p, hp) => vespa(p, hp) + d[+hp] : vx(d), y: Array.isArray(y) ? (p, hp) => y[+hp] : y, R: V - .03, o, skala, skalaHp: skala === 1.12 ? .84 : 1 });
       kata('Nikah, yuk?', 0, .16, -.17, [.16, 0, .24, 1, .34, 1, .4, 0]);
-      kata('Yuk! Mulai dari mana?', 1, -.27, -.36, [.22, 0, .3, 1, .36, 1, .42, 0]);
-      kata('Eh, itu kenapa?', 0, -.05, -.17, [.68, 0, .74, 1, .78, 1, .84, 0]);
-      kata('Kok ribut lagi?', 0, 0, -.17, [1.6, 0, 1.68, 1, 1.75, 1, 1.82, 0]);
-      kata('Kita nanti gimana, ya?', 1, -.1, -.17, [2.6, 0, 2.68, 1, 2.75, 1, 2.82, 0]);
-      kata('Yang itu lupa apa?', 0, 0, -.17, [3.6, 0, 3.68, 1, 3.75, 1, 3.82, 0]);
+      kata('Yuk! Nyiapinnya\nmulai dari mana, ya?', 1, -.27, -.36, [.22, 0, .3, 1, .36, 1, .42, 0]);
+      kata('Eh, mereka kok\nberantem di taman?', 0, -.05, -.17, [.68, 0, .74, 1, .78, 1, .84, 0]);
+      kata('Yang di ATM itu\nribut soal uang nikah, ya?', 0, 0, -.17, [1.6, 0, 1.68, 1, 1.75, 1, 1.82, 0]);
+      kata('Tema nikahan kita\nnanti gimana, ya?', 1, -.1, -.17, [2.6, 0, 2.68, 1, 2.75, 1, 2.82, 0]);
+      kata('Seserahan kita nanti\nisinya apa aja, ya?', 0, 0, -.17, [3.6, 0, 3.68, 1, 3.75, 1, 3.82, 0]);
 
       kata('Kita gak bisa kayak mereka,\nini acara 1x seumur hidup.', 1, [-.36, -.08], [-.16, -.34], [4.44, 0, 4.56, 1, 5.06, 1, 5.18, 0], 1.12);
       kata('Yaudah, aku pakai\nmeldasolutions.com aja, ya.', 0, [.34, .07], [-.19, -.13], [4.84, 0, 4.96, 1, 5.06, 1, 5.18, 0], 1.12);
@@ -130,12 +131,12 @@
 
       const debat = (n, jauh, ...isi) => isi.forEach((ucap, r) => {
         const R = jauh ? 2.02 : 1.18, X = kf(n, jalur), s = jauh ? 1.27 : 1;
-        add({ ucap, r, tetap: 1 }, { skala: jauh ? 1.2 : 1, x: (p, hp) => X + (hp ? .02 : jauh ? .72 : .42) + (hp ? (r ? .32 : -.4) * s * .55 : jauh ? r ? .24 : -.36 : r ? .32 : -.35), y: (p, hp) => ((r ? -.47 : -.33) + (r && !hp ? .1 : 0)) * s + (jauh ? .02 : 0), R, o: [n - .1 + r * .04, 0, n - .03 + r * .03, 1, n + .06, 1, n + .13, 0] });
+        add({ ucap, r, tetap: 1 }, { skala: jauh ? 1.2 : 1, skalaHp: jauh ? .87 : .68, x: (p, hp) => X + (hp ? .02 : jauh ? .72 : .42) + (hp ? (r ? .32 : -.4) * s * .55 : jauh ? r ? .24 : -.36 : r ? .33 : -.3), y: (p, hp) => (hp ? r ? -.485 : -.33 : r ? -.36 : -.32) * s + (jauh ? .02 : 0), R, o: [n - .1 + r * .04, 0, n - .03 + r * .03, 1, n + .06, 1, n + .13, 0] });
       });
-      debat(1, 0, 'Sepupumu 40 orang?!', 'Itu baru dari Ibu!');
-      debat(2, 1, 'Kok tinggal segini?!', 'Kan buat DP katering!');
-      debat(3, 1, 'Katanya adat!', 'Aku bilang rustic!');
-      debat(4, 0, 'Tadi apa lagi, ya?', 'Listnya kan di kamu!');
+      debat(1, 0, 'Masa sepupumu yang\ndiundang 40 orang?!', 'Itu baru daftar\ntamu dari Ibu!');
+      debat(2, 1, 'Tabungan nikah kita\nkok tinggal segini?!', 'Kan udah kepakai\nbuat DP katering!');
+      debat(3, 1, 'Katanya nikahannya\npakai tema adat!', 'Aku kan bilangnya\ntema rustic!');
+      debat(4, 0, 'Seserahan yang belum\ndibeli apa lagi, ya?', 'Lho, daftarnya kan\nkamu yang pegang!');
 
       // ---- Kamera naik menembus daun
       add(img('rimbun'), { lensa: 1, w: 3, h: 3, x: 0, y: 1.5, R: .51, o: [5.38, 0, 5.46, 1, 5.53, 1, 5.62, 0] });
