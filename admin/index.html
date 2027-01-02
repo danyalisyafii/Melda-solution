@@ -273,7 +273,7 @@ function openPanel(title, ...nodes) {
 
 // ---------- Data ----------
 const DEFAULTS = {
-  personal_free: ['ringkasan', 'checklist', 'tamu'],
+  personal_free: ['ringkasan', 'checklist', 'tamu', 'vendor'],
   personal_trial_minutes: 60,
   prices: { personal_item: 10000, personal_all: 50000, wo_event: 150000, wo_month: 850000, wo_year: 8000000, wo_custom: 30000000 },
   wa: '6285755755424'
@@ -897,5 +897,6 @@ $('#reloadBtn').addEventListener('click', async () => { if (await loadAll()) toa
 setInterval(() => { if (S.user && page === 'ringkasan' && !dlg.open && !document.hidden) loadAll(); }, 120000);
 boot();
 </script>
+<script src="rekanan.js?v=1"></script>
 </body>
 </html>
